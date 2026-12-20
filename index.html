@@ -1,0 +1,2578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MMSS APP">
+<meta name="theme-color" content="#111c44">
+
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./pwa-192x192.png">
+<link rel="manifest" href="./manifest.json">
+<title>MMSS APP</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{ --bg:#f4f7fe;--sidebar:#111c44;--card:#fff;--primary:#2b3674;--text:#2b3674;--muted:#8f9bbd;--border:#e8edf7;--success:#01b574;--warning:#ffb547;--danger:#ee5d50;--purple:#8b5cf6;--shadow:0 10px 30px rgba(43,54,116,.07); }
+body.dark{ --bg:#0b1020;--sidebar:#080d1d;--card:#11182b;--text:#edf2ff;--muted:#8994b5;--border:#202a43;--shadow:0 12px 35px rgba(0,0,0,.25); }
+*{box-sizing:border-box} body{margin:0;font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+button,input,select,textarea{font:inherit} button{cursor:pointer}
+#main-app{height:100vh;display:flex}
+
+.offline-banner { background: #ffb547; color: #111; text-align: center; font-weight: 800; font-size: 12px; padding: 8px; display: none; z-index: 1000; }
+body.is-offline .offline-banner { display: block; }
+body.is-offline .btn-primary { opacity: 0.7; pointer-events: none; }
+body.is-offline .btn-offline-sync { display: inline-flex; pointer-events: auto; opacity: 1; background:#111; color:white; padding:4px 8px; border-radius:5px; margin-left:10px; cursor:pointer;}
+.top-install-banner{display:none;align-items:center;justify-content:space-between;gap:12px;padding:9px 18px;background:linear-gradient(90deg,#111c44,#24347a 55%,#4318ff);color:#fff;font-size:12px;border-bottom:1px solid rgba(255,255,255,.16);z-index:999;flex-shrink:0}
+.top-install-banner.show{display:flex}
+.top-install-left{display:flex;align-items:center;gap:10px;min-width:0}
+.top-install-icon{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#4318ff,#8b5cf6);display:grid;place-items:center;font-weight:900;font-size:12px;flex-shrink:0;box-shadow:0 4px 10px rgba(0,0,0,.22)}
+.top-install-text{min-width:0;line-height:1.3}
+.top-install-text b{display:block;font-size:12px}
+.top-install-text span{display:block;font-size:10.5px;color:#dbe4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-install-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.top-install-btn{background:#fff;color:#111c44;border:0;border-radius:8px;padding:7px 14px;font-weight:800;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.top-install-btn:hover{background:#eef2ff}
+.top-install-close{background:transparent;color:#dbe4ff;border:0;width:28px;height:28px;border-radius:7px;font-size:16px;cursor:pointer;display:grid;place-items:center}
+.top-install-close:hover{background:rgba(255,255,255,.12);color:#fff}
+#main-app{flex:1;min-height:0;display:flex}
+body{display:flex;flex-direction:column;height:100vh}
+
+.sidebar{width:260px;background:var(--sidebar);color:white;display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:27px 22px;font-size:21px;font-weight:800;display:flex;align-items:center;gap:11px}
+.logo-mark{height:38px;width:38px;border-radius:12px;background:linear-gradient(135deg,#4318ff,#8b5cf6);display:grid;place-items:center;font-weight:900}
+.nav{padding:8px 14px;flex:1}
+.nav-link{padding:13px 15px;color:#a9b3d0;border-radius:12px;margin:5px 0;cursor:pointer;font-weight:650;display:flex;align-items:center;gap:11px;transition:.2s}
+.nav-link:hover{background:rgba(255,255,255,.07);color:white} .nav-link.active{background:#4318ff;color:white;box-shadow:0 8px 20px rgba(67,24,255,.28)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:72px;background:rgba(255,255,255,.82);backdrop-filter:blur(15px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:15px}
+.dark .topbar{background:rgba(17,24,43,.86)}
+.search{width:min(430px,42vw);position:relative} .search input{width:100%;padding:11px 14px 11px 40px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:12px;outline:none} .search span{position:absolute;left:14px;top:10px}
+.top-actions{display:flex;align-items:center;gap:9px} .icon-btn{width:40px;height:40px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:11px}
+.user-chip{display:flex;align-items:center;gap:9px;padding-left:8px;font-size:12px;font-weight:700} .avatar{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#01b574,#2dd4bf);display:grid;place-items:center;color:white;font-weight:800}
+.workspace{padding:28px;overflow:auto;flex:1}
+.section{display:none;animation:fade .22s ease}.section.active{display:block} @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:23px} .header h1{margin:0;font-size:25px}.sub{font-size:12px;color:var(--muted);margin-top:5px}
+.btn{border:0;border-radius:11px;padding:10px 16px;font-weight:750;transition:.2s} .btn-primary{background:#4318ff;color:white}.btn-primary:hover{transform:translateY(-1px);filter:brightness(1.08)} .btn-soft{background:var(--card);border:1px solid var(--border);color:var(--text)} .btn-danger{background:#fff0ee;color:var(--danger)}.dark .btn-danger{background:#321b24}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:15px;margin-bottom:20px} .stat{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:18px;box-shadow:var(--shadow);cursor:pointer} .stat:hover{transform:translateY(-2px)}.stat-label{color:var(--muted);font-size:11px;font-weight:700}.stat-value{font-size:29px;font-weight:850;margin-top:8px} .stat-icon{float:right;font-size:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px} .panel{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:19px;box-shadow:var(--shadow)} .panel-title{font-weight:800;font-size:14px;margin-bottom:15px;display:flex;justify-content:space-between;align-items:center} .chart-wrap{height:260px}
+.mini-list{display:flex;flex-direction:column;gap:9px} .mini-item{border:1px solid var(--border);border-radius:12px;padding:11px;display:flex;justify-content:space-between;gap:10px;cursor:pointer} .mini-item:hover{border-color:#4318ff}
+.badge{display:inline-flex;padding:4px 8px;border-radius:8px;font-size:10px;font-weight:800} .b-high{background:#fff0ee;color:var(--danger)} .b-medium{background:#fff6e5;color:#c98200} .b-low{background:#e9f8f1;color:var(--success)} .b-todo{background:#eef2ff;color:#4318ff} .b-done{background:#e9f8f1;color:var(--success)}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px} .filter{padding:9px 11px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;outline:none}
+.kanban{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;min-width:600px} .kanban-scroll{overflow:auto} .kanban-col{background:rgba(255,255,255,.42);border:1px dashed var(--border);border-radius:16px;padding:15px;min-height:430px} .dark .kanban-col{background:rgba(255,255,255,.02)} .col-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px} .col-title{font-size:14px;font-weight:800} .count{font-size:10px;padding:4px 7px;border-radius:7px;background:var(--bg);color:var(--muted)}
+.task{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:15px;margin-bottom:12px;box-shadow:0 5px 14px rgba(0,0,0,.025)} .task-title{font-weight:800;font-size:13px;margin-bottom:9px} .task-meta{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;gap:8px} .task-actions{display:flex;gap:6px;margin-top:11px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap} .btn-sm{border:0;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:800}
+.members-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px} 
+.member{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;cursor:pointer; transition:0.2s} 
+.member:hover{border-color:#4318ff} 
+.member.strike-danger { border-color: var(--danger); background: #fff0ee; }
+.dark .member.strike-danger { background: #321b24; border-color: #ee5d50; }
+.strike-badge { background: var(--danger); color: white; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: bold; margin-left: 5px; }
+.member-top{display:flex;justify-content:space-between;gap:10px} .member-name{font-weight:800} .member-role{font-size:10px;color:var(--muted)} .workload{height:7px;background:#e5eaf4;border-radius:99px;overflow:hidden;margin-top:9px} .workload-fill{height:100%;background:#4318ff;border-radius:99px} .over{background:var(--danger)}
+.table-wrap{overflow:auto} .table{width:100%;border-collapse:collapse;font-size:11px} .table th,.table td{padding:12px;border-bottom:1px solid var(--border);text-align:left} .table th{color:var(--muted);font-size:10px}
+.empty{padding:30px;text-align:center;color:var(--muted);font-size:12px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,17,40,.65);z-index:50;align-items:center;justify-content:center;padding:20px} .modal{width:min(600px,96vw);max-height:90vh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px;box-shadow:0 25px 70px rgba(0,0,0,.25)} .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px} .modal h2{margin:0;font-size:18px} .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px} .form-group{margin-bottom:13px} .form-group.full{grid-column:1/-1} label{display:block;font-size:11px;font-weight:750;margin-bottom:6px} .input,.select,.textarea{width:100%;padding:10px 11px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:10px;outline:none} .textarea{min-height:80px;resize:vertical} .checks{max-height:150px;overflow:auto;border:1px solid var(--border);padding:9px;border-radius:10px} .check{display:flex;gap:8px;padding:5px;font-size:11px} .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}
+.toast{position:fixed;right:22px;bottom:22px;z-index:100;background:#101936;color:white;padding:12px 15px;border-radius:11px;font-size:12px;font-weight:700;box-shadow:0 15px 35px rgba(0,0,0,.2);display:none}
+.loading{position:fixed;inset:0;background:rgba(244,247,254,.8);z-index:90;display:none;place-items:center} .dark .loading{background:rgba(11,16,32,.8)} .spinner{width:38px;height:38px;border:4px solid var(--border);border-top-color:#4318ff;border-radius:50%;animation:spin .8s linear infinite} @keyframes spin{to{transform:rotate(360deg)}} .role-select{padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font-size:11px;font-weight:750}
+
+.calendar-layout { display: grid; grid-template-columns: 340px 1fr; gap: 24px; align-items: start; }
+.cal-wrapper { background: var(--card); border-radius: 24px; padding: 24px; box-shadow: var(--shadow); width: 100%; border: 1px solid var(--border); }
+.cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); margin-bottom: 12px; }
+.cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; margin-top: 10px; }
+.cal-day { aspect-ratio: 1; width: 100%; max-width: 42px; margin: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; color: var(--text); transition: 0.2s; position: relative; }
+.cal-day.empty { background: transparent; cursor: default; pointer-events: none; }
+.cal-day:not(.empty):hover { background: var(--bg); }
+.cal-day.active { background: #4318ff; color: white; box-shadow: 0 4px 12px rgba(67,24,255,0.3); }
+.cal-day.today { border: 2px solid #4318ff; color: #4318ff; font-weight: 800; }
+.dark .cal-day.today { border-color: #8b5cf6; color: #8b5cf6; }
+.cal-day.has-events { font-weight: 800; }
+.event-dots-container { display: flex; gap: 3px; position: absolute; bottom: 6px; }
+.event-dot { width: 5px; height: 5px; border-radius: 50%; position: static; }
+.events-panel { background: transparent; padding: 0; }
+.events-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+.event-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+.event-card:hover { transform: translateY(-2px); border-color: var(--muted); box-shadow: var(--shadow); }
+.event-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.event-card-title { font-weight: 800; font-size: 14px; line-height: 1.3; }
+.event-card-meta { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.event-card-pill { padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
+
+.timeline-wrapper { display: flex; gap: 12px; overflow-x: auto; padding: 10px 5px; margin-bottom: 20px; scroll-behavior: smooth; }
+.timeline-wrapper::-webkit-scrollbar { height: 6px; }
+.timeline-wrapper::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+.timeline-item { flex: 0 0 200px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 11px; }
+.timeline-date { font-weight: 800; color: var(--muted); margin-bottom: 8px; font-size: 10px; text-transform: uppercase; }
+
+.announcement-card { background: #eef2ff; border-left: 4px solid #4318ff; padding: 15px; border-radius: 12px; margin-bottom: 15px; }
+.dark .announcement-card { background: #1a1f3c; }
+.announcement-title { font-weight: 800; font-size: 14px; color: #4318ff; margin-bottom: 5px; }
+.dark .announcement-title { color: #8b5cf6; }
+
+@media print {
+  body { background: white; color: black; }
+  .sidebar, .topbar, .filters, .btn, .modal-overlay, #events-stats-bar, .offline-banner { display: none !important; }
+  .main { margin: 0; width: 100%; display: block; }
+  .section.active { display: block; }
+  .panel { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+  .grid-2 { display: block; }
+  .chart-wrap canvas { max-width: 100% !important; height: auto !important; }
+}
+@media(max-width: 1000px){.calendar-layout{grid-template-columns:1fr}}
+@media(max-width: 800px){
+  .sidebar{width:70px}
+  .logo span,.nav-link span,.sidebar-footer,#sidebarSemesterChip{display:none}
+  .nav-link{justify-content:center}
+  .topbar{padding:0 12px}
+  .search{width:45vw}
+  .user-chip div:last-child{display:none}
+  .workspace{padding:17px}
+  .stats,.stats-4{grid-template-columns:repeat(2,1fr)}
+  .form-grid{grid-template-columns:1fr}
+}
+/* =========================================================
+   MMSS MISSION CONTROL — HYBRID FUTURISTIC REDESIGN
+   Version 1.0 | Visual upgrade only
+   ========================================================= */
+
+/* ---------- 1. DESIGN TOKENS ---------- */
+
+:root {
+  --bg: #f3f6fc;
+  --sidebar: #0b1228;
+  --card: rgba(255, 255, 255, 0.92);
+
+  --primary: #635bff;
+  --text: #18213b;
+  --muted: #7c89a8;
+  --border: #e3e9f5;
+
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef476f;
+  --purple: #8b5cf6;
+
+  --shadow:
+    0 10px 35px rgba(24, 33, 59, 0.055),
+    0 2px 8px rgba(24, 33, 59, 0.025);
+
+  --shadow-hover:
+    0 18px 45px rgba(70, 78, 180, 0.12);
+
+  --radius: 18px;
+}
+
+body.dark {
+  --bg: #080d1b;
+  --sidebar: #060a16;
+  --card: rgba(17, 25, 46, 0.94);
+
+  --primary: #8b83ff;
+  --text: #edf2ff;
+  --muted: #919dbb;
+  --border: #222d49;
+
+  --shadow:
+    0 12px 35px rgba(0, 0, 0, 0.2);
+
+  --shadow-hover:
+    0 18px 45px rgba(99, 91, 255, 0.13);
+}
+
+/* ---------- 2. GLOBAL EXPERIENCE ---------- */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(
+      ellipse at 80% 0%,
+      rgba(99, 91, 255, 0.075),
+      transparent 38%
+    ),
+    var(--bg);
+
+  color: var(--text);
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+body.dark {
+  background:
+    radial-gradient(
+      ellipse at 80% 0%,
+      rgba(99, 91, 255, 0.10),
+      transparent 38%
+    ),
+    var(--bg);
+}
+
+button,
+input,
+select,
+textarea {
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* ---------- 3. SIDEBAR ---------- */
+
+.sidebar {
+  position: relative;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 0% 0%,
+      rgba(99, 91, 255, 0.22),
+      transparent 35%
+    ),
+    linear-gradient(
+      180deg,
+      #101a38 0%,
+      #0b1228 55%,
+      #080d1c 100%
+    );
+
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 8px 0 35px rgba(5, 10, 28, 0.08);
+  z-index: 10;
+}
+
+.sidebar::after {
+  content: "";
+  position: absolute;
+
+  width: 180px;
+  height: 180px;
+
+  right: -100px;
+  bottom: 30px;
+
+  border-radius: 50%;
+
+  background: rgba(99, 91, 255, 0.13);
+  filter: blur(55px);
+
+  pointer-events: none;
+}
+
+.logo {
+  position: relative;
+  z-index: 1;
+
+  padding: 25px 20px;
+  letter-spacing: -0.5px;
+}
+
+.logo-mark {
+  background:
+    linear-gradient(
+      135deg,
+      #8b83ff,
+      #635bff 55%,
+      #3b82f6
+    );
+
+  box-shadow:
+    0 0 0 5px rgba(139, 131, 255, 0.08),
+    0 8px 24px rgba(99, 91, 255, 0.35);
+
+  border-radius: 13px;
+  transition: transform 0.3s ease;
+}
+
+.logo:hover .logo-mark {
+  transform: rotate(-5deg) scale(1.05);
+}
+
+.nav {
+  position: relative;
+  z-index: 1;
+
+  padding: 10px 12px;
+}
+
+.nav-link {
+  position: relative;
+
+  min-height: 46px;
+  margin: 5px 0;
+  padding: 12px 14px;
+
+  border: 1px solid transparent;
+  border-radius: 13px;
+
+  color: #9ca9c9;
+
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.055);
+  color: #fff;
+  transform: translateX(2px);
+}
+
+.nav-link.active {
+  color: #fff;
+
+  background:
+    linear-gradient(
+      105deg,
+      rgba(99, 91, 255, 0.30),
+      rgba(99, 91, 255, 0.09)
+    );
+
+  border-color: rgba(139, 131, 255, 0.23);
+
+  box-shadow:
+    inset 3px 0 0 #8b83ff,
+    0 8px 25px rgba(0, 0, 0, 0.12);
+}
+
+.nav-link.active::after {
+  content: "";
+  position: absolute;
+
+  right: 12px;
+  top: 50%;
+
+  width: 5px;
+  height: 5px;
+
+  border-radius: 50%;
+  background: #8b83ff;
+
+  box-shadow: 0 0 12px #8b83ff;
+
+  transform: translateY(-50%);
+}
+
+.sidebar-footer {
+  position: relative;
+  z-index: 1;
+
+  padding: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+
+  color: #7582a6;
+  font-size: 10px;
+  line-height: 1.9;
+}
+
+/* ---------- 4. TOPBAR ---------- */
+
+.topbar {
+  position: relative;
+  z-index: 5;
+
+  background: rgba(255, 255, 255, 0.76);
+
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+
+  border-bottom: 1px solid var(--border);
+
+  box-shadow: 0 3px 18px rgba(20, 30, 60, 0.025);
+}
+
+body.dark .topbar {
+  background: rgba(10, 16, 33, 0.82);
+}
+
+.search input {
+  border-radius: 13px;
+  background: var(--bg);
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.search input:focus {
+  border-color: var(--primary);
+
+  box-shadow:
+    0 0 0 4px rgba(99, 91, 255, 0.10);
+
+  background: var(--card);
+}
+
+.icon-btn {
+  border-radius: 12px;
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.icon-btn:hover {
+  transform: translateY(-2px);
+
+  border-color: rgba(99, 91, 255, 0.35);
+
+  box-shadow:
+    0 5px 15px rgba(99, 91, 255, 0.09);
+}
+
+.avatar {
+  background:
+    linear-gradient(
+      135deg,
+      #635bff,
+      #22c7d9
+    );
+
+  box-shadow:
+    0 4px 14px rgba(99, 91, 255, 0.23);
+}
+
+/* ---------- 5. WORKSPACE ---------- */
+
+.workspace {
+  padding: 30px;
+  overscroll-behavior: contain;
+}
+
+.header {
+  margin-bottom: 25px;
+}
+
+.header h1 {
+  font-size: clamp(23px, 2vw, 29px);
+  font-weight: 850;
+  letter-spacing: -1px;
+  line-height: 1.25;
+}
+
+.sub {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ---------- 6. PRIMARY BUTTONS ---------- */
+
+.btn {
+  border-radius: 12px;
+  padding: 11px 17px;
+
+  font-size: 12px;
+  font-weight: 800;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.btn-primary {
+  background:
+    linear-gradient(
+      120deg,
+      #635bff,
+      #776eff 55%,
+      #4c8dff
+    );
+
+  box-shadow:
+    0 7px 18px rgba(99, 91, 255, 0.22);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 11px 25px rgba(99, 91, 255, 0.30);
+
+  filter: brightness(1.05);
+}
+
+.btn-primary:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-soft {
+  border-color: var(--border);
+  border-radius: 11px;
+}
+
+.btn-soft:hover {
+  border-color: var(--primary);
+  background: rgba(99, 91, 255, 0.06);
+}
+
+/* ---------- 7. STAT CARDS ---------- */
+
+.stats {
+  gap: 15px;
+  margin-bottom: 23px;
+}
+
+.stat {
+  position: relative;
+  overflow: hidden;
+
+  min-width: 0;
+  padding: 20px;
+
+  background: var(--card);
+
+  border: 1px solid var(--border);
+  border-radius: 19px;
+
+  box-shadow: var(--shadow);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.stat::before {
+  content: "";
+
+  position: absolute;
+
+  width: 100px;
+  height: 100px;
+
+  right: -45px;
+  top: -50px;
+
+  border-radius: 50%;
+
+  background: rgba(99, 91, 255, 0.065);
+
+  pointer-events: none;
+}
+
+.stat:hover {
+  transform: translateY(-4px);
+
+  box-shadow: var(--shadow-hover);
+
+  border-color: rgba(99, 91, 255, 0.25);
+}
+
+.stat-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.65px;
+}
+
+.stat-value {
+  position: relative;
+  z-index: 1;
+
+  margin-top: 12px;
+
+  font-size: clamp(25px, 2.5vw, 32px);
+  font-weight: 850;
+  letter-spacing: -1px;
+}
+
+.stat-icon {
+  position: relative;
+  z-index: 1;
+
+  width: 39px;
+  height: 39px;
+
+  display: grid;
+  place-items: center;
+
+  float: right;
+
+  border-radius: 12px;
+
+  background: rgba(99, 91, 255, 0.09);
+}
+
+/* ---------- 8. PANELS ---------- */
+
+.panel {
+  background: var(--card);
+
+  border: 1px solid var(--border);
+  border-radius: 19px;
+
+  padding: 21px;
+
+  box-shadow: var(--shadow);
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.panel-title {
+  font-size: 13px;
+  font-weight: 850;
+  letter-spacing: -0.2px;
+}
+
+.grid-2 {
+  gap: 19px;
+}
+
+.chart-wrap {
+  position: relative;
+}
+
+/* ---------- 9. TASK BOARD ---------- */
+
+.kanban-col {
+  background: rgba(125, 140, 180, 0.045);
+
+  border: 1px dashed var(--border);
+  border-radius: 18px;
+
+  padding: 16px;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.task {
+  border-radius: 15px;
+  padding: 16px;
+
+  box-shadow:
+    0 4px 15px rgba(20, 30, 60, 0.025);
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.task:hover {
+  transform: translateY(-3px);
+
+  border-color: rgba(99, 91, 255, 0.30);
+
+  box-shadow:
+    0 10px 25px rgba(20, 30, 60, 0.07);
+}
+
+.task-title {
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.task-meta {
+  line-height: 1.7;
+}
+
+.task-actions {
+  gap: 7px;
+}
+
+.btn-sm {
+  border-radius: 8px;
+}
+
+/* ---------- 10. MEMBERS & HR ---------- */
+
+.member {
+  position: relative;
+
+  border-radius: 17px;
+  padding: 18px;
+
+  box-shadow: 0 4px 15px rgba(20, 30, 60, 0.025);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.member:hover {
+  transform: translateY(-3px);
+
+  border-color: rgba(99, 91, 255, 0.35);
+
+  box-shadow: var(--shadow-hover);
+}
+
+.member-name {
+  font-size: 13px;
+}
+
+.workload {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(125, 140, 180, 0.15);
+}
+
+.workload-fill {
+  border-radius: 99px;
+
+  background:
+    linear-gradient(
+      90deg,
+      #635bff,
+      #22c7d9
+    );
+
+  transition: width 0.5s ease;
+}
+
+/* ---------- 11. TABLES ---------- */
+
+.table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+}
+
+.table th {
+  background: rgba(125, 140, 180, 0.055);
+
+  font-size: 10px;
+  font-weight: 850;
+
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.table th:first-child {
+  border-radius: 9px 0 0 9px;
+}
+
+.table th:last-child {
+  border-radius: 0 9px 9px 0;
+}
+
+.table th,
+.table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.table tbody tr {
+  transition: background 0.18s ease;
+}
+
+.table tbody tr:hover {
+  background: rgba(99, 91, 255, 0.035);
+}
+
+/* ---------- 12. FILTERS ---------- */
+
+.filter,
+.role-select {
+  min-height: 39px;
+
+  border: 1px solid var(--border);
+  border-radius: 11px;
+
+  background: var(--card);
+  color: var(--text);
+
+  font-size: 11px;
+}
+
+.filter:focus,
+.role-select:focus {
+  border-color: var(--primary);
+
+  box-shadow:
+    0 0 0 3px rgba(99, 91, 255, 0.09);
+}
+
+.badge {
+  border-radius: 8px;
+  letter-spacing: 0.2px;
+}
+
+/* ---------- 13. CALENDAR ---------- */
+
+.cal-wrapper {
+  border-radius: 21px;
+  padding: 22px;
+
+  box-shadow: var(--shadow);
+}
+
+.cal-header h2 {
+  font-size: 18px;
+  font-weight: 850;
+  letter-spacing: -0.5px;
+}
+
+.cal-days {
+  gap: 7px;
+}
+
+.cal-day {
+  border-radius: 12px;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.cal-day:not(.empty):hover {
+  background: rgba(99, 91, 255, 0.09);
+  transform: scale(1.06);
+}
+
+.cal-day.active {
+  background:
+    linear-gradient(
+      135deg,
+      #635bff,
+      #8178ff
+    );
+
+  box-shadow:
+    0 6px 16px rgba(99, 91, 255, 0.25);
+}
+
+.event-card {
+  border-radius: 16px;
+  padding: 18px;
+
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.event-card:hover {
+  transform: translateY(-3px);
+
+  border-color: rgba(99, 91, 255, 0.35);
+
+  box-shadow: var(--shadow-hover);
+}
+
+.timeline-item {
+  border-radius: 15px;
+  padding: 15px;
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.timeline-item:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary);
+}
+
+/* ---------- 14. ANNOUNCEMENTS ---------- */
+
+.announcement-card {
+  position: relative;
+  overflow: hidden;
+
+  border-radius: 14px;
+  padding: 17px;
+
+  background:
+    linear-gradient(
+      110deg,
+      rgba(99, 91, 255, 0.09),
+      rgba(34, 199, 217, 0.045)
+    );
+
+  border-left: 4px solid #635bff;
+}
+
+.announcement-title {
+  color: var(--primary);
+  font-weight: 850;
+}
+
+/* ---------- 15. MODALS ---------- */
+
+.modal-overlay {
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+
+  background: rgba(5, 10, 28, 0.60);
+}
+
+.modal {
+  border-radius: 22px;
+  padding: 25px;
+
+  box-shadow:
+    0 30px 100px rgba(0, 0, 0, 0.30);
+
+  animation: mmssModalIn 0.22s ease-out;
+}
+
+@keyframes mmssModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.input,
+.select,
+.textarea {
+  border-radius: 11px;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: var(--primary);
+
+  box-shadow:
+    0 0 0 3px rgba(99, 91, 255, 0.09);
+}
+
+/* ---------- 16. LOADING ---------- */
+
+.spinner {
+  width: 43px;
+  height: 43px;
+
+  border: 3px solid var(--border);
+  border-top-color: var(--primary);
+  border-right-color: #22c7d9;
+
+  box-shadow:
+    0 0 22px rgba(99, 91, 255, 0.12);
+}
+
+/* ---------- 17. TOAST NOTIFICATIONS ---------- */
+
+.toast {
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 14px;
+
+  padding: 15px 18px;
+
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.22);
+
+  animation: mmssToastIn 0.25s ease-out;
+}
+
+@keyframes mmssToastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- 18. SECTION TRANSITIONS ---------- */
+
+.section.active {
+  animation: mmssSectionIn 0.25s ease-out;
+}
+
+@keyframes mmssSectionIn {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- 19. SCROLLBARS ---------- */
+
+.workspace,
+.kanban-scroll,
+.table-wrap,
+.modal {
+  scrollbar-width: thin;
+  scrollbar-color:
+    rgba(124, 137, 168, 0.45)
+    transparent;
+}
+
+.workspace::-webkit-scrollbar,
+.kanban-scroll::-webkit-scrollbar,
+.table-wrap::-webkit-scrollbar,
+.modal::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.workspace::-webkit-scrollbar-thumb,
+.kanban-scroll::-webkit-scrollbar-thumb,
+.table-wrap::-webkit-scrollbar-thumb,
+.modal::-webkit-scrollbar-thumb {
+  background: rgba(124, 137, 168, 0.35);
+  border-radius: 20px;
+}
+
+/* ---------- 20. RESPONSIVE LAYOUT ---------- */
+
+@media (min-width: 1400px) {
+  .workspace {
+    padding: 35px;
+  }
+
+  .stats {
+    gap: 18px;
+  }
+
+  .panel {
+    padding: 23px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .workspace {
+    padding: 22px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .workspace {
+    padding: 16px;
+  }
+
+  .sidebar {
+    width: 70px;
+  }
+
+  .logo {
+    padding: 20px 15px;
+    justify-content: center;
+  }
+
+  .nav {
+    padding: 8px;
+  }
+
+  .nav-link {
+    min-height: 45px;
+    padding: 10px;
+    border-radius: 12px;
+  }
+
+  .nav-link.active::after {
+    right: 4px;
+  }
+
+  .topbar {
+    min-height: 65px;
+    height: auto;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .top-actions {
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .stat {
+    padding: 15px;
+  }
+
+  .stat-value {
+    font-size: 26px;
+  }
+
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 17px;
+  }
+
+  .cal-wrapper {
+    padding: 15px;
+  }
+
+  .kanban-scroll {
+    margin-right: -4px;
+  }
+}
+
+@media (max-width: 480px) {
+  .search {
+    width: 34vw;
+    min-width: 100px;
+  }
+
+  .search input {
+    padding-left: 29px;
+    padding-right: 8px;
+    font-size: 10px;
+  }
+
+  .search span {
+    left: 9px;
+  }
+
+  .top-actions {
+    gap: 4px;
+  }
+
+  .role-select {
+    max-width: 90px;
+    padding: 7px 4px;
+  }
+
+  .user-chip {
+    padding-left: 2px;
+  }
+
+  .avatar {
+    width: 31px;
+    height: 31px;
+  }
+
+  .header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .header h1 {
+    font-size: 23px;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+
+  .stats {
+    gap: 9px;
+  }
+
+  .stat-label {
+    font-size: 9px;
+  }
+
+  .stat-value {
+    font-size: 23px;
+  }
+
+  .stat-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal {
+    padding: 17px;
+  }
+}
+
+/* ---------- 21. ACCESSIBILITY ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+
+<script>
+(function() {
+  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbxmC9vr8uCRcBoR8YFkDOiw8ktZzX1L56zePKddXp5lAaHFtkMTOj8kjBtBaXfYHnrf/exec";
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js').catch(function() {});
+    });
+  }
+
+  function makeRunner(successCb, failureCb) {
+    var api = {
+      withSuccessHandler: function(cb) { return makeRunner(cb, failureCb); },
+      withFailureHandler: function(cb) { return makeRunner(successCb, cb); }
+    };
+    return new Proxy(api, {
+      get: function(target, prop) {
+        if (prop in target) return target[prop];
+        if (typeof prop !== 'string') return undefined;
+        return function() {
+          var args = Array.prototype.slice.call(arguments);
+          fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: prop, args: args })
+          })
+            .then(function(res) { return res.text(); })
+            .then(function(text) {
+              var data;
+              try {
+                data = JSON.parse(text);
+              } catch (e) {
+                throw new Error('Unexpected API response. Make sure you deployed the latest Code.gs as a New version.');
+              }
+              if (successCb) successCb(data);
+            })
+            .catch(function(err) {
+              if (failureCb) failureCb(err);
+              else console.error('MMSS API error (' + prop + '):', err);
+            });
+        };
+      }
+    });
+  }
+
+  if (!window.google || !window.google.script || !window.google.script.run) {
+    window.google = window.google || {};
+    window.google.script = window.google.script || {};
+    window.google.script.run = makeRunner(null, null);
+  }
+})();
+</script>
+</head>
+<body>
+<div class="offline-banner" id="offlineBanner">⚠️ You are currently offline. Changes to Tasks/Events will be queued and synced when connection returns. <span class="btn-offline-sync" onclick="processQueue()" style="display:none" id="syncBtn">Sync Now</span></div>
+<div class="top-install-banner" id="topInstallBanner" role="region" aria-label="Install MMSS APP">
+  <div class="top-install-left">
+    <img src="./pwa-192x192.png" alt="MMSS" style="width:32px;height:32px;border-radius:9px;background:#fff;padding:2px;object-fit:contain;flex-shrink:0">
+    <div class="top-install-text">
+      <b>Install MMSS APP</b>
+      <span>Add to your home screen for quick full-screen app access</span>
+    </div>
+  </div>
+  <div class="top-install-actions">
+    <button type="button" class="top-install-btn" id="topInstallBtn" onclick="triggerInstallApp()">Install</button>
+    <button type="button" class="top-install-close" aria-label="Dismiss install banner" onclick="dismissInstallBanner()">×</button>
+  </div>
+</div>
+<div class="loading" id="loading"><div class="spinner"></div></div>
+
+<div id="main-app">
+<aside class="sidebar">
+  <div class="logo"><img src="./pwa-192x192.png" alt="MMSS" style="height:38px;width:38px;border-radius:10px;background:#fff;padding:2px;object-fit:contain;flex-shrink:0"><span>MMSS APP</span></div>
+  <div id="sidebarSemesterChip" style="margin:0 14px 10px;padding:7px 11px;border-radius:10px;background:rgba(99,91,255,.16);border:1px solid rgba(139,131,255,.28);color:#e0e7ff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;z-index:1"><span style="opacity:.8">Semester</span><b id="currentSemesterLabel">—</b></div>
+  <nav class="nav">
+    <div class="nav-link active" data-tab="dashboard" onclick="switchTab('dashboard',this)">📊 <span>Command Center</span></div>
+    <div class="nav-link" data-tab="tasks" onclick="switchTab('tasks',this)">📋 <span>Task Board</span></div>
+    <div class="nav-link" data-tab="teams" onclick="switchTab('teams',this)">👥 <span>Teams & HR</span></div>
+    <div class="nav-link" data-tab="events" onclick="switchTab('events',this)">📅 <span>Events & Timeline</span></div>
+    <div class="nav-link" data-tab="analytics" onclick="switchTab('analytics',this)">📈 <span>Analytics & Reports</span></div>
+    <div class="nav-link" data-tab="semesters" onclick="switchTab('semesters',this)">🗂️ <span>Semesters & Archive</span></div>
+  </nav>
+  <div class="sidebar-footer">MMSS Operations<br>Powered by Google Workspace</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div class="top-left"><div class="search"><span>⌕</span><input id="globalSearch" placeholder="Search tasks, members..." oninput="globalSearch(this.value)"></div></div>
+  <div class="top-actions">
+    <select id="roleSelect" class="role-select" onchange="applyRoleFilter(this.value)"></select>
+    <button class="icon-btn" onclick="toggleDark()" title="Dark mode">🌙</button>
+    <button class="icon-btn" onclick="refreshData()" title="Refresh">↻</button>
+    <div class="user-chip"><div class="avatar" id="userAvatar">M</div><div id="userInfoChip">Loading...</div></div>
+  </div>
+</header>
+
+<div class="workspace">
+
+<section id="dashboard" class="section active">
+  <div class="header"><div><h1>Command Center</h1><div class="sub">Live overview of MMSS operations</div></div><button class="btn btn-primary" onclick="openTaskModal()">＋ New Task</button></div>
+  <div class="panel" style="margin-bottom:20px; border-color:#4318ff">
+    <div class="panel-title" style="color:#4318ff">📢 Official Announcements <button class="btn-sm btn-primary" id="btn-add-announcement" style="display:none" onclick="openModal('announcementModal')">＋ Post</button></div>
+    <div id="announcements-list"><div class="empty">No active announcements</div></div>
+  </div>
+  <div class="stats">
+    <div class="stat" onclick="openActiveTasksModal()"><span class="stat-icon">📋</span><div class="stat-label">ACTIVE TASKS</div><div class="stat-value" id="s-active">0</div></div>
+    <div class="stat" onclick="openPendingModal()"><span class="stat-icon">⏳</span><div class="stat-label">PENDING APPROVALS</div><div class="stat-value" id="s-pending">0</div></div>
+    <div class="stat"><span class="stat-icon">👥</span><div class="stat-label">ACTIVE TEAMS</div><div class="stat-value" id="s-teams">0</div></div>
+    <div class="stat" onclick="openOverdueModal()"><span class="stat-icon">⚠️</span><div class="stat-label">OVERDUE / URGENT</div><div class="stat-value" id="s-overdue">0</div></div>
+    <div class="stat" onclick="openUpcomingEventsModal()"><span class="stat-icon">📅</span><div class="stat-label">UPCOMING EVENTS</div><div class="stat-value" id="s-events">0</div></div>
+  </div>
+  <div class="panel" style="margin-bottom:18px"><div class="panel-title">🏛️ Union Committees</div><div id="dashboard-committees-list" class="members-grid"></div></div>
+  <div class="grid-2">
+    <div class="panel"><div class="panel-title">Due Soon <span class="badge b-medium" id="dueSoonCount">0</span></div><div id="dueSoonList" class="mini-list"></div></div>
+    <div class="panel"><div class="panel-title">Recent Activity</div><div id="activityList" class="mini-list"></div></div>
+  </div>
+</section>
+
+<section id="tasks" class="section">
+  <div class="header"><div><h1>Task Board</h1><div class="sub">Assign, execute, and deliver</div></div><button class="btn btn-primary" onclick="openTaskModal()">＋ Add New Task</button></div>
+  <div class="filters">
+    <select id="taskTeamFilter" class="filter" onchange="onTaskTeamFilterChange()"><option value="">All Teams</option></select>
+    <select id="taskPriorityFilter" class="filter" onchange="renderCurrentTasks()"><option value="">All Priorities</option><option>High</option><option>Medium</option><option>Low</option></select>
+    <select id="taskMemberFilter" class="filter" onchange="renderCurrentTasks()"><option value="">All Members</option></select>
+    <button class="btn btn-soft" onclick="clearTaskFilters()">Clear filters</button>
+  </div>
+  <div class="kanban-scroll"><div class="kanban">
+    <div class="kanban-col"><div class="col-head"><span class="col-title">TO DO (Assigned)</span><span class="count" id="c-todo">0</span></div><div id="col-todo"></div></div>
+    <div class="kanban-col"><div class="col-head"><span class="col-title">DONE</span><span class="count" id="c-done">0</span></div><div id="col-done"></div></div>
+  </div></div>
+</section>
+
+<section id="teams" class="section">
+  <div class="header"><div><h1>Teams & HR</h1><div class="sub">Workload and Strike Monitoring</div></div></div>
+  <div class="filters"><select id="memberTeamFilter" class="filter" onchange="renderMembersView()"><option value="">All Teams</option></select></div>
+  <div id="members-container" class="members-grid"></div>
+</section>
+
+<section id="events" class="section">
+  <div class="header">
+    <div><h1>Official Calendar</h1><div class="sub" style="margin-top:5px">Double-click any day to quickly add an event.</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-soft" onclick="openUniversityEventModal()">🎓 University Date (Holiday / Exam)</button>
+      <button class="btn btn-primary" onclick="openEventModal()">＋ Request Event</button>
+    </div>
+  </div>
+  <div style="font-weight: 800; font-size: 12px; margin-bottom: 8px; color: var(--muted);">UPCOMING TIMELINE</div>
+  <div id="timeline-container" class="timeline-wrapper"></div>
+  <div class="stats stats-4" id="events-stats-bar">
+  <div class="stat" onclick="openUpcomingEventsModal()"><span class="stat-icon" style="color:var(--primary)">📅</span><div class="stat-label">UPCOMING EVENTS</div><div class="stat-value" id="s-evt-upcoming">0</div></div>
+  <div class="stat" onclick="showAllEvents(true)"><span class="stat-icon" style="color:var(--success)">✅</span><div class="stat-label">APPROVED</div><div class="stat-value" id="s-evt-approved">0</div></div>
+  <div class="stat" onclick="openPendingModal()"><span class="stat-icon" style="color:var(--warning)">⏳</span><div class="stat-label">PENDING REQUESTS</div><div class="stat-value" id="s-evt-pending">0</div></div>
+  <div class="stat" onclick="openUniversityEventsModal()"><span class="stat-icon" style="color:#64748b">🎓</span><div class="stat-label">UNIVERSITY (HOLIDAY / EXAM)</div><div class="stat-value" id="s-evt-university">0</div></div>
+</div>
+  <div class="calendar-layout">
+    <div class="cal-wrapper">
+      <div class="cal-header">
+        <h2 id="cal-month-year">Month Year</h2>
+        <div style="display: flex; gap: 8px; align-items:center;">
+          <button class="btn-soft btn-sm" onclick="jumpToToday()">Today</button>
+          <button class="icon-btn" style="border-radius:10px; width:34px; height:34px; font-size:16px" onclick="changeMonth(-1)">‹</button>
+          <button class="icon-btn" style="border-radius:10px; width:34px; height:34px; font-size:16px" onclick="changeMonth(1)">›</button>
+        </div>
+      </div>
+      <div class="cal-weekdays"><span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span></div>
+      <div id="cal-days-grid" class="cal-days"></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+      <div class="events-panel">
+        <div class="events-header">
+          <h3 style="margin:0; font-size:16px; font-weight:800;" id="events-list-title">Agenda</h3>
+          <div style="display:flex; gap:8px;">
+            <select id="eventTeamFilter" class="filter" style="padding:4px 8px; font-size:11px" onchange="renderEventsAgenda()"><option value="">All Teams</option></select>
+            <button class="btn-soft btn-sm" onclick="showAllEvents()">Show All</button>
+          </div>
+        </div>
+        <div id="agenda-list" class="mini-list" style="max-height:500px; overflow-y:auto; padding-right:5px;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="analytics" class="section">
+  <div class="header">
+    <div><h1>Analytics & Reports</h1></div>
+    <button class="btn btn-soft" onclick="printReport()">📄 Export PDF Report</button>
+  </div>
+  <div class="grid-2">
+    <div class="panel"><div class="panel-title">Completion Rate</div><div class="chart-wrap"><canvas id="completionChart"></canvas></div></div>
+    <div class="panel"><div class="panel-title">Team Performance</div><div class="table-wrap"><table class="table"><thead><tr><th>Team</th><th>Total</th><th>To Do</th><th>Done</th><th>Overdue</th></tr></thead><tbody id="teamStatsTable"></tbody></table></div></div>
+  </div>
+</section>
+
+<section id="semesters" class="section">
+  <div class="header">
+    <div>
+      <h1>Semesters & Archive</h1>
+      <div class="sub">Archive past semester data, start a clean new semester, and keep reports & certificate eligibility forever.</div>
+    </div>
+    <button class="btn btn-primary" id="btn-start-new-semester" style="display:none" onclick="openSemesterResetModal()">🚀 Start New Semester</button>
+  </div>
+
+  <div class="stats stats-4" style="margin-bottom:20px">
+    <div class="stat"><span class="stat-icon">📌</span><div class="stat-label">ACTIVE SEMESTER</div><div class="stat-value" id="sem-active-name" style="font-size:20px">—</div></div>
+    <div class="stat"><span class="stat-icon">📋</span><div class="stat-label">LIVE TASKS</div><div class="stat-value" id="sem-live-tasks">0</div></div>
+    <div class="stat"><span class="stat-icon">🎟️</span><div class="stat-label">LIVE EVENTS</div><div class="stat-value" id="sem-live-events">0</div></div>
+    <div class="stat"><span class="stat-icon">⚠️</span><div class="stat-label">ACTIVE STRIKES</div><div class="stat-value" id="sem-live-strikes">0</div></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:18px">
+    <div class="panel-title">
+      <span>🗄️ Archived Semesters</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select id="archiveSemesterSelect" class="filter" onchange="loadArchivedSemester(this.value)"><option value="">Select archived semester...</option></select>
+        <button class="btn btn-soft btn-sm" id="btn-export-archive" style="display:none" onclick="exportArchiveCSV()">⬇ Export CSV</button>
+      </div>
+    </div>
+    <div id="archive-cards-list" class="members-grid" style="margin-bottom:14px"></div>
+    <div id="archive-viewer" style="display:none">
+      <div class="filters" style="margin-bottom:12px">
+        <button class="btn btn-sm btn-primary" data-arch-tab="tasks" onclick="switchArchiveTab('tasks',this)">Tasks</button>
+        <button class="btn btn-sm btn-soft" data-arch-tab="events" onclick="switchArchiveTab('events',this)">Events</button>
+        <button class="btn btn-sm btn-soft" data-arch-tab="strikes" onclick="switchArchiveTab('strikes',this)">Strikes Log</button>
+        <button class="btn btn-sm btn-soft" data-arch-tab="certificates" onclick="switchArchiveTab('certificates',this)">Certificate Eligibility</button>
+        <button class="btn btn-sm btn-soft" data-arch-tab="announcements" onclick="switchArchiveTab('announcements',this)">Announcements</button>
+      </div>
+      <div id="archive-tab-content" class="table-wrap"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="board-editor-panel" style="display:none">
+    <div class="panel-title">
+      <span>👑 Quick Board & Heads Update (New Semester)</span>
+      <input id="boardEditorSearch" class="filter" placeholder="Search member..." oninput="renderBoardEditor()" style="min-width:190px">
+    </div>
+    <div class="sub" style="margin-top:-8px;margin-bottom:12px">Update Team, Role (include "Head" for direct team tasks), and Access Level without opening Google Sheets.</div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Member</th><th>Team</th><th>Role</th><th>Access Level</th><th>Action</th></tr></thead>
+        <tbody id="boardEditorBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</div></main></div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="announcementModal"><div class="modal" style="width:400px">
+  <div class="modal-head"><h2>Post Announcement</h2><button class="icon-btn" onclick="closeModal('announcementModal')">×</button></div>
+  <div class="form-group"><label>Title</label><input class="input" id="a-title" placeholder="e.g. Urgent Meeting"></div>
+  <div class="form-group"><label>Message</label><textarea class="textarea" id="a-content"></textarea></div>
+  <div class="form-group"><label>Expiry Date (Optional)</label><input type="date" class="input" id="a-expiry"></div>
+  <div class="modal-actions"><button class="btn btn-soft" onclick="closeModal('announcementModal')">Cancel</button><button class="btn btn-primary" onclick="submitAnnouncement()">Post</button></div>
+</div></div>
+
+<div class="modal-overlay" id="strikeModal"><div class="modal" style="width:450px">
+  <div class="modal-head"><h2 style="color:var(--danger)">Issue HR Strike</h2><button class="icon-btn" onclick="closeModal('strikeModal')">×</button></div>
+  <input type="hidden" id="strikeMemberName">
+  <div style="font-size:12px; margin-bottom:15px">Target: <b id="strikeTargetName"></b></div>
+  <div class="form-group">
+    <label>Violation Rule</label>
+    <select class="select" id="s-reason">
+      <option value="Unexcused absence from a must attend event|0.5">Unexcused absence from a must attend event (0.5 Strike)</option>
+      <option value="Violation of team hierarchy|0.5">Violation of team hierarchy (0.5 Strike)</option>
+      <option value="Failure to comply with task deadlines with no prior presented excuse|0.5">Failure to comply with task deadlines (0.5 Strike)</option>
+      <option value="Minor argument or disrespect to other board members|0.5">Minor argument or disrespect (0.5 Strike)</option>
+      <option value="Major argument or disrespect to other board members|1.0">Major argument or disrespect (1.0 Strike)</option>
+      <option value="Disclosure of internal conflict or information to outsiders|1.0">Disclosure of internal info to outsiders (1.0 Strike)</option>
+    </select>
+  </div>
+  <div class="modal-actions"><button class="btn btn-soft" onclick="closeModal('strikeModal')">Cancel</button><button class="btn btn-danger" onclick="submitStrike()">Issue Strike</button></div>
+</div></div>
+
+<div class="modal-overlay" id="taskModal"><div class="modal">
+  <div class="modal-head"><h2 id="taskModalTitle">Assign New Task</h2><button class="icon-btn" onclick="closeModal('taskModal')">×</button></div>
+  <input type="hidden" id="editTaskId">
+  <div class="form-grid">
+    <div class="form-group full"><label>Task title</label><input class="input" id="t-title"></div>
+    <div class="form-group"><label>Target Team</label><select class="select" id="t-team" onchange="updateMembersCheckboxes()"></select></div>
+    <div class="form-group"><label>Priority</label><select class="select" id="t-priority"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+    <div class="form-group full"><label>Assigned members</label><div class="checks" id="t-members"></div></div>
+    <div class="form-group full"><label>Linked Event (Optional)</label><select class="select" id="t-event"><option value="">No linked event (General task)</option></select></div>
+    <div class="form-group full"><label>Deadline</label><input class="input" type="date" id="t-date"></div>
+    <div class="form-group full"><label>Notes</label><textarea class="textarea" id="t-notes"></textarea></div>
+  </div>
+  <div id="t-approval-hint" style="display:none; padding:9px 12px; border-radius:10px; font-size:11px; font-weight:700; margin-top:4px; border:1px solid transparent"></div>
+  <div class="modal-actions"><button class="btn btn-soft" onclick="closeModal('taskModal')">Cancel</button><button class="btn btn-primary" onclick="saveTask()">Save Task</button></div>
+</div></div>
+
+<div class="modal-overlay" id="completeModal"><div class="modal">
+  <div class="modal-head"><h2>Complete Task & Submit Work</h2><button class="icon-btn" onclick="closeModal('completeModal')">×</button></div>
+  <input type="hidden" id="completeTaskId">
+  <div class="form-grid"><div class="form-group full"><label>Upload File </label><input type="file" class="input" id="c-file"></div><div class="form-group full"><label>Notes</label><textarea class="textarea" id="c-notes"></textarea></div></div>
+  <div class="modal-actions"><button class="btn btn-soft" onclick="closeModal('completeModal')">Cancel</button><button class="btn btn-primary" style="background:var(--success)" onclick="submitCompletedTask()">Mark Done ✓</button></div>
+</div></div>
+
+<div class="modal-overlay" id="eventModal"><div class="modal">
+  <div class="modal-head"><h2 id="eventModalTitle">Request Event</h2><button class="icon-btn" onclick="closeModal('eventModal')">×</button></div>
+  <input type="hidden" id="editEventId">
+  <div class="form-grid">
+    <div class="form-group full"><label>Event name *</label><input class="input" id="e-title" placeholder="e.g. Midterm Exams / National Holiday"></div>
+    <div class="form-group"><label>Organizing Team *</label><select class="select" id="e-team" onchange="onEventTeamChange()"></select></div>
+    <div class="form-group" id="e-uni-category-group" style="display:none">
+      <label>University Type *</label>
+      <select class="select" id="e-uni-category">
+        <option value="Holiday">🏖️ Holiday (إجازة رسمية)</option>
+        <option value="Exam">📝 Exam (امتحان)</option>
+        <option value="Academic">📚 Academic (موعد دراسي)</option>
+        <option value="University Event">🎓 University Event</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Start Date *</label><input class="input" type="date" id="e-date"></div>
+    <div class="form-group"><label>End Date (Optional)</label><input class="input" type="date" id="e-end-date"></div>
+    <div class="form-group full" id="e-time-group"><label id="e-time-label">Time *</label><input class="input" type="time" id="e-time" value="10:00"></div>
+    <div class="form-group full"><label id="e-location-label">Location *</label><input class="input" id="e-location" placeholder="Location or leave blank for University holidays"></div>
+    <div class="form-group full"><label>Description</label><textarea class="textarea" id="e-description"></textarea></div>
+  </div>
+  <div id="conflict-warning" style="display:none; background:#fff0ee; color:var(--danger); padding:10px; border-radius:10px; font-size:12px; font-weight:700; margin-top:10px; border:1px solid #fecdd3"></div>
+  <div class="modal-actions"><button class="btn btn-soft" onclick="closeModal('eventModal')">Cancel</button><button class="btn btn-primary" id="btn-save-event" onclick="saveEvent()">Submit Request</button></div>
+</div></div>
+
+<div class="modal-overlay" id="semesterResetModal"><div class="modal" style="width:min(540px,96vw)">
+  <div class="modal-head"><h2>🚀 Start New Semester (Archive & Reset)</h2><button class="icon-btn" onclick="closeModal('semesterResetModal')">×</button></div>
+  <div class="sub" style="margin-top:-8px;margin-bottom:14px">Everything selected below is safely copied into <b>Archive_*</b> sheets before clearing live tables. <b>Members</b> and <b>Teams</b> are always preserved.</div>
+  <div class="form-grid">
+    <div class="form-group"><label>Archive Label (Ending Semester) *</label><input class="input" id="sr-old-name" placeholder="e.g. Fall 2026"></div>
+    <div class="form-group"><label>New Semester Name *</label><input class="input" id="sr-new-name" placeholder="e.g. Spring 2027"></div>
+  </div>
+  <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:13px;display:flex;flex-direction:column;gap:8px;font-size:12px">
+    <label class="check" style="margin:0;align-items:center"><input type="checkbox" id="sr-tasks" checked><span>Archive & clear <b>Tasks</b> (<span id="sr-count-tasks">0</span> rows)</span></label>
+    <label class="check" style="margin:0;align-items:center"><input type="checkbox" id="sr-events" checked><span>Archive & clear <b>Events</b> (<span id="sr-count-events">0</span> rows)</span></label>
+    <label class="check" style="margin:0 0 0 22px;align-items:center;color:var(--muted)"><input type="checkbox" id="sr-keep-uni" checked><span>Keep University calendar events (<span id="sr-count-uni">0</span> rows)</span></label>
+    <label class="check" style="margin:0;align-items:center"><input type="checkbox" id="sr-strikes" checked><span>Archive & reset <b>HR Strikes</b> to 0 (<span id="sr-count-strikes">0</span> rows)</span></label>
+    <label class="check" style="margin:0;align-items:center"><input type="checkbox" id="sr-anns" checked><span>Archive & clear <b>Announcements</b> (<span id="sr-count-anns">0</span> rows)</span></label>
+    <label class="check" style="margin:4px 0 0;padding-top:8px;border-top:1px solid var(--border);align-items:center"><input type="checkbox" id="sr-notify"><span>Send WhatsApp broadcast announcing the new semester</span></label>
+  </div>
+  <div class="form-group">
+    <label style="color:var(--danger)">Type <b>RESET</b> to confirm archiving and clearing live sheets</label>
+    <input class="input" id="sr-confirm" placeholder="RESET" oninput="toggleSemesterResetButton()">
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-soft" onclick="closeModal('semesterResetModal')">Cancel</button>
+    <button class="btn btn-danger" id="btn-confirm-reset" disabled style="opacity:.5;cursor:not-allowed" onclick="confirmSemesterReset()">Archive & Reset</button>
+  </div>
+</div></div>
+
+<div class="modal-overlay" id="detailsModal"><div class="modal">
+  <div class="modal-head"><h2 id="detailsTitle" style="display:flex; align-items:center; gap:10px;">Details</h2><button class="icon-btn" onclick="closeModal('detailsModal')">×</button></div>
+  <div id="detailsBody"></div><div class="modal-actions" id="detailsActions"></div>
+</div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+let globalData = null, filteredData = null, currentUser = null, isAdmin = false, isTeamHead = false;
+let completionChart, searchTerm = '', currentMonth = new Date().getMonth(), currentYear = new Date().getFullYear();
+let eventState = { viewMode: 'all', date: '' }; 
+
+let offlineQueue = JSON.parse(localStorage.getItem('mmss_app_queue') || '[]');
+window.addEventListener('online', updateOnlineStatus); window.addEventListener('offline', updateOnlineStatus);
+function updateOnlineStatus() { const isOffline = !navigator.onLine; document.body.classList.toggle('is-offline', isOffline); const syncBtn = document.getElementById('syncBtn'); if (!isOffline && offlineQueue.length > 0) { syncBtn.style.display = 'inline-flex'; document.getElementById('offlineBanner').style.display = 'block'; document.getElementById('offlineBanner').innerHTML = `You are back online! You have ${offlineQueue.length} pending actions. <span class="btn-offline-sync" onclick="processQueue()">Sync Now</span>`; } else if (!isOffline) { document.getElementById('offlineBanner').style.display = 'none'; } }
+function enqueueAction(actionName, args) { offlineQueue.push({ qId: Date.now(), action: actionName, args: args }); localStorage.setItem('mmss_app_queue', JSON.stringify(offlineQueue)); toast('Offline Mode: Action saved locally ⚡'); updateOnlineStatus(); }
+function processQueue() { if (offlineQueue.length === 0) return; setLoading(true); google.script.run.withSuccessHandler(res => { offlineQueue = []; localStorage.setItem('mmss_app_queue', '[]'); setLoading(false); updateOnlineStatus(); toast('All offline actions synced! ✅'); refreshData(); }).processOfflineQueue(offlineQueue); }
+
+const TEAM_COLORS = { 'Executive Board': '#e74c3c', 'Internal Operations': '#7f8c8d', 'Media': '#e67e22', 'Entertainment': '#9b59b6', 'Sports': '#3498db', 'Community Outreach': '#2ecc71', 'Charity': '#1abc9c', 'university': '#95a5a6' };
+function getTeamColor(teamName) { return TEAM_COLORS[teamName] || '#4318ff'; }
+
+window.addEventListener('load', () => { if(localStorage.getItem('unionOS_dark') === '1') document.body.classList.add('dark'); updateOnlineStatus(); refreshData(); });
+function setLoading(v){document.getElementById('loading').style.display=v?'grid':'none'}
+function toast(msg, ok=true){ const t=document.getElementById('toast'); t.textContent=(ok?'✓ ':'⚠ ')+msg; t.style.display='block'; setTimeout(()=>t.style.display='none',3500); }
+function printReport() { window.print(); }
+
+function refreshData(){
+  if(!navigator.onLine) { toast('Working offline. Showing cached data.', false); return; }
+  
+  let userEmail = localStorage.getItem('mmss_app_email');
+  if (!userEmail) {
+     userEmail = prompt("🔒 Welcome to MMSS APP!\n\nPlease enter your registered Email to log in:");
+     if (!userEmail) { setLoading(false); return; } 
+     localStorage.setItem('mmss_app_email', userEmail.toLowerCase().trim());
+  }
+
+  setLoading(true);
+  google.script.run.withSuccessHandler(r=>{
+    setLoading(false); 
+    if(!r || !r.success){toast(r?.message||'Error loading data',false);return}
+    
+    globalData = r.data;
+    if(globalData.currentUser) {
+       currentUser = globalData.currentUser;
+       
+       if(currentUser.team === '') {
+          alert("⛔ Access Denied!\nThis email is not registered in the MMSS Database.\nPlease contact the HR team if you think this is a mistake.");
+          localStorage.removeItem('mmss_app_email'); 
+          location.reload(); 
+          return; 
+       }
+
+       const accessStr = (currentUser.accessLevel || '').toLowerCase().trim();
+       const roleStr = (currentUser.role || '').toLowerCase().trim();
+       isAdmin = (accessStr === 'admin');
+       isTeamHead = !isAdmin && (Boolean(currentUser.isHead) || accessStr === 'head' || roleStr.includes('head'));
+
+       document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+       document.getElementById('userInfoChip').innerHTML = `${esc(currentUser.name)}<br><span style="color:var(--muted);font-size:9px">${esc(currentUser.role)} (${esc(currentUser.team || 'General')})</span>`;
+       document.querySelector('.user-chip').onclick = function() { if(confirm("Log out?")) { localStorage.removeItem('mmss_app_email'); location.reload(); } };
+       document.querySelector('.user-chip').style.cursor = 'pointer';
+
+       const rs = document.getElementById('roleSelect');
+       rs.innerHTML = `<option value="Admin">All Access</option><option value="${esc(currentUser.team)}">My Team Only</option>`;
+       if(isAdmin){
+         rs.value = 'Admin'; rs.disabled = false;
+         document.getElementById('btn-add-announcement').style.display = 'inline-block';
+         if(document.getElementById('btn-start-new-semester')) document.getElementById('btn-start-new-semester').style.display = 'inline-flex';
+         if(document.getElementById('board-editor-panel')) document.getElementById('board-editor-panel').style.display = 'block';
+       } else {
+         rs.value = currentUser.team; rs.disabled = true;
+         if(document.getElementById('btn-start-new-semester')) document.getElementById('btn-start-new-semester').style.display = 'none';
+         if(document.getElementById('board-editor-panel')) document.getElementById('board-editor-panel').style.display = 'none';
+       }
+    }
+    populateFilters(); applyRoleFilter(document.getElementById('roleSelect').value || 'Admin');
+  }).withFailureHandler(e=>{setLoading(false);toast(e.message,false)}).getSystemDataForAdmin(userEmail); 
+}
+
+function switchTab(id,el){ document.querySelectorAll('.section').forEach(x=>x.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.nav-link').forEach(x=>x.classList.remove('active')); if(el) el.classList.add('active'); else document.querySelector(`[data-tab="${id}"]`)?.classList.add('active'); }
+function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('unionOS_dark',document.body.classList.contains('dark')?'1':'0');}
+
+function applyRoleFilter(role){
+  if(!globalData)return;
+  const team = role==='Admin' ? '' : role;
+  const filterTask = arr => arr.filter(x=>!team || x.team===team || x.requestedBy.includes(team));
+  filteredData={ tasks: { todo: filterTask(globalData.tasks.todo), done: filterTask(globalData.tasks.done), pendingApproval: filterTask(globalData.tasks.pendingApproval) }, members: globalData.members.filter(x=>!team || x.team===team), events: globalData.eventRequests.filter(x=>!team || x.team===team || String(x.team||'').toLowerCase()==='university') };
+  renderCurrentTasks(); renderMembersView(); renderDashboard(); renderAnalytics(); updateEventStats(); renderCustomCalendar(); renderEventsAgenda(); renderTimeline(); renderAnnouncements(); renderSemestersView();
+}
+
+function allFilteredTasks(){ return [...filteredData.tasks.todo,...filteredData.tasks.done,...filteredData.tasks.pendingApproval]; }
+function getAllGlobalTasks(){ if(!globalData || !globalData.tasks) return []; return [...(globalData.tasks.todo||[]), ...(globalData.tasks.done||[]), ...(globalData.tasks.pendingApproval||[])]; }
+function getEventTitleById(eventId){ if(!eventId || !globalData) return ''; const ev = (globalData.eventRequests || []).find(e => e.id === eventId); return ev ? ev.title : ''; }
+function getEventTasks(eventId){ if(!eventId) return []; return getAllGlobalTasks().filter(t => t.eventId === eventId); }
+function getEventProgress(eventId){
+  const list = getEventTasks(eventId);
+  const today = new Date().setHours(0,0,0,0);
+  const done = list.filter(t => t.status === 'Done');
+  const pendingApproval = list.filter(t => t.status === 'Pending Approval');
+  const remaining = list.filter(t => t.status !== 'Done');
+  const overdue = remaining.filter(t => t.deadlineISO && new Date(t.deadlineISO) < today);
+  const percent = list.length ? Math.round((done.length / list.length) * 100) : 0;
+  return { list, done, remaining, pendingApproval, overdue, total: list.length, percent };
+}
+function populateTaskEventOptions(selectedId = ''){
+  const el = document.getElementById('t-event');
+  if (!el) return;
+  const evs = (globalData?.eventRequests || [])
+    .filter(e => String(e.team || '').toLowerCase() !== 'university')
+    .sort((a,b) => new Date(a.dateISO || 0) - new Date(b.dateISO || 0));
+  el.innerHTML = `<option value="">No linked event (General task)</option>` +
+    evs.map(e => `<option value="${esc(e.id)}">${esc(e.title)} (${esc(e.date || e.dateISO || '')})</option>`).join('');
+  el.value = selectedId && [...el.options].some(o => o.value === selectedId) ? selectedId : '';
+}
+function openTaskModalForEvent(eventId){
+  closeModal('detailsModal');
+  openTaskModal(eventId);
+}
+function setOptions(id,arr,first){ const el=document.getElementById(id), old=el.value; if(!el) return; el.innerHTML=`<option value="">${first}</option>`+arr.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join(''); if([...el.options].some(o=>o.value===old))el.value=old; }
+function onTaskTeamFilterChange() { const team = document.getElementById('taskTeamFilter').value; let members = globalData.members; if(team) members = members.filter(m => m.team === team); const memberNames = [...new Set(members.map(m => m.name).filter(Boolean))]; setOptions('taskMemberFilter', memberNames, 'All Members'); renderCurrentTasks(); }
+
+function renderAnnouncements() { const container = document.getElementById('announcements-list'); const anns = globalData.announcements || []; if (!anns.length) { container.innerHTML = `<div class="empty">No active announcements</div>`; return; } container.innerHTML = anns.map(a => `<div class="announcement-card"><div style="display:flex; justify-content:space-between"><div class="announcement-title">📌 ${esc(a.title)}</div>${isAdmin ? `<button class="btn-sm" style="color:var(--danger); background:transparent" onclick="deleteAnnouncement('${a.id}')">Delete</button>` : ''}</div><div style="font-size:12px; margin-bottom:8px">${esc(a.content)}</div><div style="font-size:9px; color:var(--muted)">Posted by ${esc(a.author)} · ${esc(a.date)}</div></div>`).join(''); }
+function submitAnnouncement() { const title = document.getElementById('a-title').value, content = document.getElementById('a-content').value, expiry = document.getElementById('a-expiry').value; if (!title || !content) return toast('Fill title and content', false); setLoading(true); google.script.run.withSuccessHandler(()=>{setLoading(false); closeModal('announcementModal'); toast('Posted!'); refreshData();}).addAnnouncement(title, content, expiry, currentUser.name); }
+function deleteAnnouncement(id) { if(confirm('Delete announcement?')) { setLoading(true); google.script.run.withSuccessHandler(()=>{setLoading(false); toast('Deleted'); refreshData();}).deleteAnnouncement(id); } }
+function renderDashboard(){ 
+  if(!globalData) return; 
+  const today = new Date().setHours(0,0,0,0); 
+  
+  document.getElementById('s-active').textContent = filteredData ? filteredData.tasks.todo.length : globalData.stats.activeTasks; 
+  document.getElementById('s-pending').textContent = (filteredData?.tasks.pendingApproval.length||0) + (filteredData?.events.filter(e=>e.status==='Pending').length||0); 
+  document.getElementById('s-teams').textContent = globalData.teamStats.filter(t => t.todoCount > 0).length; 
+  
+  document.getElementById('s-overdue').textContent = (filteredData?allFilteredTasks():globalData.overdueTasks).filter(t=>t.deadlineISO&&new Date(t.deadlineISO)<today&&t.status!=='Done').length + (filteredData?allFilteredTasks():globalData.dueSoon).filter(t=>{ if(!t.deadlineISO||t.status==='Done')return false; const diff=(new Date(t.deadlineISO)-today)/86400000; return diff>=0&&diff<=1; }).length; 
+  
+  // الحساب الصح للـ Upcoming Events (المعتمدة، ومش university، وتاريخها لسه مجاش أو النهاردة)
+  const upcomingCount = filteredData.events.filter(e => e.status === 'Approved' && e.team !== 'university' && new Date(e.dateISO) >= today).length;
+  document.getElementById('s-events').textContent = upcomingCount; 
+  
+  renderCommittees(); 
+  renderDueSoon(); 
+  renderActivity(); 
+}
+function renderCommittees() { const officialTeams = [ { name: 'Executive Board', icon: '👑' }, { name: 'Internal Operations', icon: '⚙️' }, { name: 'Media', icon: '🎨' }, { name: 'Entertainment', icon: '🎉' }, { name: 'Sports', icon: '⚽' }, { name: 'Community Outreach', icon: '🤝' }, { name: 'Charity', icon: '❤️' } ]; document.getElementById('dashboard-committees-list').innerHTML = officialTeams.map(t => { const stats = globalData.teamStats.find(x => x.team === t.name) || { todoCount: 0 }; return `<div class="member" onclick="document.getElementById('taskTeamFilter').value='${t.name}'; onTaskTeamFilterChange(); switchTab('tasks');"><div class="member-top"><div><div class="member-name" style="font-size:14px">${t.icon} ${t.name}</div></div><span class="badge ${stats.todoCount>0?'b-todo':'b-done'}">${stats.todoCount} To Do</span></div></div>`; }).join(''); }
+function renderDueSoon(){ const items=allFilteredTasks().filter(t=>t.status!=='Done'&&t.deadlineISO&&((new Date(t.deadlineISO)-new Date(new Date().setHours(0,0,0,0)))/86400000)<=2).slice(0,6); document.getElementById('dueSoonCount').textContent=items.length; document.getElementById('dueSoonList').innerHTML=items.length?items.map(t=>`<div class="mini-item" onclick="showTaskDetails('${esc(t.id)}')"><div><b>${esc(t.title)}</b><div class="sub">${esc(t.team)} · ${esc(t.deadline||'No date')}</div></div>${priorityBadge(t.priority)}</div>`).join(''):'<div class="empty">No urgent tasks 🎉</div>'; }
+function renderActivity(){ const items=[...globalData.tasks.pendingApproval,...globalData.tasks.done].slice(-6).reverse(); document.getElementById('activityList').innerHTML=items.length?items.map(t=>`<div class="mini-item" onclick="showTaskDetails('${esc(t.id)}')"><div><b>${esc(t.title)}</b><div class="sub">${esc(t.member)} · ${esc(t.team)}</div></div>${statusBadge(t.status)}</div>`).join(''):'<div class="empty">No recent activity</div>'; }
+
+function renderCurrentTasks(){ if(!filteredData)return; const team=document.getElementById('taskTeamFilter').value, pri=document.getElementById('taskPriorityFilter').value, mem=document.getElementById('taskMemberFilter').value; const match=t=>(!team||t.team===team||t.requestedBy.includes(team))&&(!pri||t.priority===pri)&&(!mem||t.member.split(',').map(x=>x.trim()).includes(mem))&&matchesSearch(t); const cols={todo:filteredData.tasks.todo.filter(match),done:filteredData.tasks.done.filter(match)}; drawTaskCol('col-todo',cols.todo); drawTaskCol('col-done',cols.done); document.getElementById('c-todo').textContent=cols.todo.length; document.getElementById('c-done').textContent=cols.done.length; }
+function drawTaskCol(id,arr){ document.getElementById(id).innerHTML=arr.length?arr.map(t=>{ const evTitle = t.eventId ? getEventTitleById(t.eventId) : ''; return `<div class="task" onclick="showTaskDetails('${esc(t.id)}')">${t.requestedBy ? `<div style="font-size:9px; color:var(--danger); font-weight:800; margin-bottom:5px">Assigned by: ${esc(t.requestedBy)}</div>` : ''}<div class="task-title">${esc(t.title)}</div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">${priorityBadge(t.priority)} ${statusBadge(t.status)}${evTitle ? ` <span class="badge" style="background:#f5f3ff;color:#6d28d9;cursor:pointer" onclick="event.stopPropagation();showEventDetails('${esc(t.eventId)}')">📅 ${esc(evTitle)}</span>` : ''}</div><div class="task-meta"><span>👤 ${esc(t.member)}</span><span>⏳ ${esc(t.deadline||'No date')}</span></div>${t.fileLink?`<div style="margin-top:8px"><a href="${esc(t.fileLink)}" target="_blank" onclick="event.stopPropagation()" style="font-size:10px;color:#4318ff;font-weight:800">🔗 Attached File</a></div>`:''}<div class="task-actions" onclick="event.stopPropagation()">${t.status==='To Do'?`<button class="btn-sm" style="background:#e9f8f1;color:var(--success)" onclick="openCompleteModal('${esc(t.id)}')">✓ Complete</button>`:''}${isAdmin ? `<button class="btn-sm btn-soft" onclick="editTask('${esc(t.id)}')">✎ Edit</button><button class="btn-sm btn-danger" onclick="deleteTask('${esc(t.id)}')">Delete</button>` : ''}</div></div>`; }).join(''):'<div class="empty">Nothing here</div>'; }
+function priorityBadge(p){return `<span class="badge ${p==='High'?'b-high':p==='Low'?'b-low':'b-medium'}">${esc(p||'Medium')}</span>`}
+function statusBadge(s){return `<span class="badge ${s==='Done'?'b-done':'b-todo'}">${esc(s)}</span>`}
+
+function updateTaskApprovalHint(){
+  const hint = document.getElementById('t-approval-hint');
+  if(!hint) return;
+  const isEditing = Boolean(document.getElementById('editTaskId').value);
+  const selectedTeam = document.getElementById('t-team').value;
+  if(isEditing || isAdmin || !selectedTeam){
+    hint.style.display = 'none';
+    return;
+  }
+  const userTeam = (currentUser && currentUser.team ? currentUser.team : '').trim().toLowerCase();
+  const isSameTeam = selectedTeam.trim().toLowerCase() === userTeam;
+  if(isTeamHead && isSameTeam){
+    hint.style.display = 'block';
+    hint.style.background = '#e9f8f1';
+    hint.style.color = '#018a57';
+    hint.style.borderColor = '#a7f3d0';
+    hint.textContent = '✓ Direct assignment to your team (no Admin approval needed — Admins will be notified).';
+  } else if(isTeamHead){
+    hint.style.display = 'block';
+    hint.style.background = '#fff6e5';
+    hint.style.color = '#b45309';
+    hint.style.borderColor = '#fde68a';
+    hint.textContent = '⏳ Cross-team task — requires Admin approval before being sent.';
+  } else {
+    hint.style.display = 'block';
+    hint.style.background = '#fff6e5';
+    hint.style.color = '#b45309';
+    hint.style.borderColor = '#fde68a';
+    hint.textContent = '⏳ This task will be sent for Admin approval first.';
+  }
+}
+function openTaskModal(preselectedEventId = ''){ document.getElementById('editTaskId').value=''; document.getElementById('taskModalTitle').textContent='Assign New Task'; ['t-title','t-notes','t-date'].forEach(id=>document.getElementById(id).value=''); document.getElementById('t-priority').value='Medium'; const officialTeams = ['Executive Board', 'Internal Operations', 'Media', 'Entertainment', 'Sports', 'Community Outreach', 'Charity']; setOptions('t-team', officialTeams, 'Select Team'); populateTaskEventOptions(preselectedEventId || ''); const linkedEv = preselectedEventId ? (globalData?.eventRequests || []).find(e => e.id === preselectedEventId) : null; if (linkedEv) { if (officialTeams.includes(linkedEv.team)) document.getElementById('t-team').value = linkedEv.team; if (linkedEv.dateISO) document.getElementById('t-date').value = linkedEv.dateISO; } else if (isTeamHead && currentUser && officialTeams.includes(currentUser.team)) { document.getElementById('t-team').value = currentUser.team; } else { document.getElementById('t-team').selectedIndex = 0; } updateMembersCheckboxes(); openModal('taskModal'); }
+function updateMembersCheckboxes(selected=[]){ document.getElementById('t-members').innerHTML=globalData.members.filter(m=>m.team===document.getElementById('t-team').value).map(m=>`<label class="check"><input type="checkbox" name="tm" value="${esc(m.name)}" ${selected.includes(m.name)?'checked':''}>${esc(m.name)} <span style="color:var(--muted)">(${esc(m.role)})</span></label>`).join('')||'<div class="empty">Please select a team</div>'; updateTaskApprovalHint(); }
+function editTask(id){ const t=getAllGlobalTasks().find(x=>x.id===id) || allFilteredTasks().find(x=>x.id===id); if(!t)return; document.getElementById('editTaskId').value=t.id;document.getElementById('taskModalTitle').textContent='Edit Task'; document.getElementById('t-title').value=t.title;document.getElementById('t-priority').value=t.priority||'Medium';document.getElementById('t-date').value=t.deadlineISO||'';document.getElementById('t-notes').value=t.notes||''; const officialTeams = ['Executive Board', 'Internal Operations', 'Media', 'Entertainment', 'Sports', 'Community Outreach', 'Charity']; setOptions('t-team',officialTeams,'Select Team'); document.getElementById('t-team').value=t.team; populateTaskEventOptions(t.eventId || ''); updateMembersCheckboxes(t.member.split(',').map(x=>x.trim())); openModal('taskModal'); }
+function saveTask(){ 
+  const selectedTeam = document.getElementById('t-team').value;
+  const isSameTeam = currentUser && selectedTeam.trim().toLowerCase() === (currentUser.team || '').trim().toLowerCase();
+  const canAutoApprove = isAdmin || (isTeamHead && isSameTeam);
+  const data = { 
+    id: document.getElementById('editTaskId').value, 
+    title: document.getElementById('t-title').value, 
+    team: selectedTeam, 
+    members: [...document.querySelectorAll('input[name="tm"]:checked')].map(x=>x.value).join(', '), 
+    priority: document.getElementById('t-priority').value, 
+    deadline: document.getElementById('t-date').value, 
+    notes: document.getElementById('t-notes').value,
+    eventId: document.getElementById('t-event')?.value || '',
+    requiresApproval: !canAutoApprove, 
+    requesterEmail: currentUser ? currentUser.email : (localStorage.getItem('mmss_app_email') || ''),
+    requestedBy: currentUser ? currentUser.name + ' (' + currentUser.team + ')' : '' 
+  }; 
+  
+  if(!data.title || !data.members || !data.team){
+    toast('Please Add title, select team, and assign members', false);
+    return;
+  } 
+  
+  setLoading(true); 
+  const runner = google.script.run
+    .withSuccessHandler((res) => { 
+      setLoading(false); 
+      // لو الباك إند بعت إن فيه خطأ
+      if (res && res.success === false) {
+        toast("Error: " + res.message, false);
+      } else {
+        closeModal('taskModal'); 
+        if (data.id) {
+          toast('Task saved ✅');
+        } else {
+          const needsApproval = res && typeof res.requiresApproval === 'boolean' ? res.requiresApproval : data.requiresApproval;
+          if (needsApproval) toast('Sent for Admin approval ⏳');
+          else if (res && res.notifiedAdmins) toast('Task assigned & Admins notified ✅');
+          else toast('Task saved ✅');
+        }
+        refreshData(); 
+      }
+    })
+    .withFailureHandler(err => { 
+      // لو حصل مشكلة في الاتصال بجوجل
+      setLoading(false); 
+      toast("System Error: " + err.message, false); 
+    }); 
+    
+  if (data.id) runner.updateTask(data); else runner.addNewTask(data); 
+}
+
+function openCompleteModal(id){ document.getElementById('completeTaskId').value = id; openModal('completeModal'); }
+function submitCompletedTask(){ const id = document.getElementById('completeTaskId').value; const file = document.getElementById('c-file').files[0]; const notes = document.getElementById('c-notes').value; if (!navigator.onLine) { enqueueAction('changeTaskStatusWithFile', [id, 'Done', '']); closeModal('completeModal'); return; } setLoading(true); if (file) { const reader = new FileReader(); reader.onload = e => google.script.run.withSuccessHandler(()=>{ setLoading(false); closeModal('completeModal'); toast('Task Completed!'); refreshData(); }).uploadTaskFile(e.target.result.split(',')[1], file.name, file.type, id, notes); reader.readAsDataURL(file); } else { google.script.run.withSuccessHandler(()=>{ setLoading(false); closeModal('completeModal'); toast('Task Completed!'); refreshData(); }).changeTaskStatusWithFile(id, 'Done', ''); } }
+function changeStatus(id,status){ if(!navigator.onLine){ enqueueAction('changeTaskStatusWithFile', [id, status, '']); closeModal('detailsModal'); return; } setLoading(true);google.script.run.withSuccessHandler(()=>{setLoading(false);toast('Task updated');refreshData()}).changeTaskStatusWithFile(id,status,''); }
+function deleteTask(id){ if(confirm('Delete this task?')){ setLoading(true);google.script.run.withSuccessHandler(()=>{setLoading(false);toast('Task deleted');refreshData()}).deleteTaskRecord(id); } }
+function clearTaskFilters(){document.getElementById('taskTeamFilter').value='';document.getElementById('taskPriorityFilter').value='';document.getElementById('taskMemberFilter').value='';renderCurrentTasks()}
+
+function renderMembersView(){ const team=document.getElementById('memberTeamFilter').value; let members=filteredData.members.filter(m=>!team||m.team===team).filter(m=>matchesSearch(m)); document.getElementById('members-container').innerHTML=members.length?members.map(m=>`<div class="member ${m.strikes >= 3 ? 'strike-danger' : ''}"><div class="member-top"><div><div class="member-name">${esc(m.name)} ${m.strikes > 0 ? `<span class="strike-badge">${m.strikes} Strikes</span>` : ''}</div><div class="member-role">${esc(m.team)} · ${esc(m.role)}</div></div>${isAdmin ? `<button class="btn-sm btn-danger" onclick="openStrikeModal('${esc(m.name)}')">Issue Strike</button>` : ''}</div><div style="margin-top:15px" onclick="showMemberTasks('${esc(m.name)}')"><div style="font-size:10px;color:var(--muted);display:flex;justify-content:space-between"><span>Workload</span><b>${Math.round(m.workload)}%</b></div><div class="workload"><div class="workload-fill ${m.workload>80?'over':''}" style="width:${m.workload}%"></div></div></div></div>`).join(''):'<div class="empty">No members found</div>'; }
+function openStrikeModal(name) { document.getElementById('strikeMemberName').value = name; document.getElementById('strikeTargetName').textContent = name; document.getElementById('s-reason').selectedIndex = 0; openModal('strikeModal'); }
+function submitStrike() { const name = document.getElementById('strikeMemberName').value; const reasonVal = document.getElementById('s-reason').value; const [reasonText, weight] = reasonVal.split('|'); if(confirm(`Issue a strike (${weight}) to ${name}?`)) { setLoading(true); google.script.run.withSuccessHandler(()=>{ setLoading(false); closeModal('strikeModal'); toast(`Strike issued to ${name}`); refreshData(); }).issueStrike(name, reasonText, weight, currentUser.name); } }
+
+function resetDetailsActions() {
+  const actionsEl = document.getElementById('detailsActions');
+  if (actionsEl) actionsEl.innerHTML = `<button class="btn btn-soft" onclick="closeModal('detailsModal')">Close</button>`;
+}
+
+function normalizeTimeInput(v) {
+  if (!v) return '';
+  const s = String(v).trim();
+  const hm = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?$/i);
+  if (hm) {
+    let h = parseInt(hm[1], 10);
+    const m = hm[2];
+    const ap = hm[3] ? hm[3].toUpperCase() : '';
+    if (ap === 'PM' && h < 12) h += 12;
+    if (ap === 'AM' && h === 12) h = 0;
+    if (h >= 0 && h <= 23) return String(h).padStart(2, '0') + ':' + m;
+  }
+  const d = new Date(s);
+  if (!isNaN(d.getTime())) {
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  return '';
+}
+
+function getUniversityBadge(e) {
+  if (!e || String(e.team || '').toLowerCase() !== 'university') return '';
+  const cat = e.category || 'University Event';
+  if (cat === 'Holiday') return `<span class="badge" style="background:#fef2f2;color:#b91c1c">🏖️ Holiday</span>`;
+  if (cat === 'Exam') return `<span class="badge" style="background:#fff7ed;color:#c2410c">📝 Exam</span>`;
+  if (cat === 'Academic') return `<span class="badge" style="background:#eff6ff;color:#1d4ed8">📚 Academic</span>`;
+  return `<span class="badge" style="background:#f1f5f9;color:#475569">🎓 University</span>`;
+}
+
+function onEventTeamChange() {
+  const team = (document.getElementById('e-team').value || '').toLowerCase();
+  const isUni = team === 'university';
+  const catGroup = document.getElementById('e-uni-category-group');
+  const locLabel = document.getElementById('e-location-label');
+  const timeLabel = document.getElementById('e-time-label');
+  if (catGroup) catGroup.style.display = isUni ? 'block' : 'none';
+  if (locLabel) locLabel.textContent = isUni ? 'Location (Optional)' : 'Location *';
+  if (timeLabel) timeLabel.textContent = isUni ? 'Time (Optional — All Day for Holidays/Exams)' : 'Time *';
+}
+
+function showMemberTasks(name){ const m=globalData.members.find(x=>x.name===name); const tasks=allFilteredTasks().filter(t=>t.member.split(',').map(x=>x.trim()).includes(name)); document.getElementById('detailsTitle').textContent=name+"'s Tasks"; document.getElementById('detailsBody').innerHTML=`<div class="sub" style="margin-bottom:12px">${esc(m?.team||'')} · ${esc(m?.role||'')}</div>`+(tasks.length?tasks.map(t=>`<div class="mini-item" style="margin-bottom:8px" onclick="showTaskDetails('${esc(t.id)}')"><div><b>${esc(t.title)}</b><div class="sub">Due: ${esc(t.deadline||'No deadline')}</div></div>${statusBadge(t.status)}</div>`).join(''):'<div class="empty">No assigned tasks</div>'); resetDetailsActions(); openModal('detailsModal'); }
+function showTaskDetails(id){ const t = getAllGlobalTasks().find(x=>x.id===id) || allFilteredTasks().find(x=>x.id===id); if(!t) return; const evTitle = t.eventId ? getEventTitleById(t.eventId) : ''; document.getElementById('detailsTitle').textContent = "Task: " + t.title; document.getElementById('detailsBody').innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;font-size:12px">${evTitle ? `<div><b>Linked Event:</b> <a href="javascript:void(0)" onclick="showEventDetails('${esc(t.eventId)}')" style="color:#6d28d9;font-weight:800">📅 ${esc(evTitle)}</a></div>` : ''}<div><b>Team:</b> ${esc(t.team)}</div>${t.requestedBy ? `<div><b style="color:var(--danger)">Assigned By:</b> ${esc(t.requestedBy)}</div>` : ''}<div><b>Assigned to:</b> ${esc(t.member)}</div><div><b>Priority:</b> ${priorityBadge(t.priority)}</div><div><b>Status:</b> ${statusBadge(t.status)}</div><div><b>Deadline:</b> ${esc(t.deadline || 'No deadline')}</div>${t.status === 'Done' && t.doneDate ? `<div style="color:var(--success)"><b>Completed On:</b> ${esc(t.doneDate)}</div>` : ''}<div><b>Notes:</b> ${esc(t.notes || 'None')}</div>${t.fileLink ? `<div><b>File:</b> <a href="${esc(t.fileLink)}" target="_blank" style="color:#4318ff;font-weight:bold;">Open File 🔗</a></div>` : ''}</div>`; resetDetailsActions(); openModal('detailsModal'); }
+
+function openActiveTasksModal(){const tasks=allFilteredTasks().filter(t=>t.status!=='Done'&&t.status!=='Pending Approval');document.getElementById('detailsTitle').textContent='Active Tasks';document.getElementById('detailsBody').innerHTML=tasks.length?tasks.map(t=>`<div class="mini-item" style="margin-bottom:8px" onclick="showTaskDetails('${esc(t.id)}')"><div><b>${esc(t.title)}</b><div class="sub">${esc(t.team)} · ${esc(t.member)}</div></div>${priorityBadge(t.priority)}</div>`).join(''):'<div class="empty">No active tasks</div>';resetDetailsActions();openModal('detailsModal')}
+function openPendingModal(){ 
+  const tasks = filteredData.tasks.pendingApproval, events = filteredData.events.filter(e => e.status === 'Pending'); 
+  document.getElementById('detailsTitle').textContent = 'Pending Approvals'; 
+  
+  let html = `<div style="font-weight:800; font-size:13px; margin-bottom:8px; color:#4318ff">📋 Tasks</div>`;
+  html += tasks.length ? tasks.map(t=>`<div class="mini-item" style="margin-bottom:8px" onclick="showTaskDetails('${esc(t.id)}')"><div><b>${esc(t.title)}</b><div class="sub">${esc(t.team)} · ${esc(t.member)}</div></div>${isAdmin ? `<div style="display:flex;gap:5px;align-items:center"><button class="btn-sm btn-primary" onclick="event.stopPropagation();changeStatus('${esc(t.id)}','To Do');closeModal('detailsModal')">Approve</button><button class="btn-sm btn-danger" onclick="event.stopPropagation();deleteTask('${esc(t.id)}');closeModal('detailsModal')">Delete</button></div>` : ''}</div>`).join('') : '<div class="empty" style="padding:10px">No pending tasks</div>';
+  
+  html += `<div style="font-weight:800; font-size:13px; margin:15px 0 8px; color:var(--purple)">🎟️ Events</div>`;
+  html += events.length ? events.map(e=>`<div class="mini-item" style="margin-bottom:8px" onclick="showEventDetails('${esc(e.id)}')"><div><b>${esc(e.title)}</b><div class="sub">${esc(e.requestedBy || 'Unknown')} · ${esc(e.team)} · ${esc(e.date)}</div></div>${isAdmin ? `<div style="display:flex;gap:5px;align-items:center"><button class="btn-sm btn-primary" onclick="event.stopPropagation();approveEvent('${esc(e.id)}');closeModal('detailsModal')">Approve</button><button class="btn-sm btn-danger" onclick="event.stopPropagation();deleteEvent('${esc(e.id)}');closeModal('detailsModal')">Delete</button></div>` : ''}</div>`).join('') : '<div class="empty" style="padding:10px">No pending events</div>';
+  
+  document.getElementById('detailsBody').innerHTML = html;
+  resetDetailsActions();
+  openModal('detailsModal'); 
+}
+function openOverdueModal(){ const today = new Date().setHours(0,0,0,0), overdue = allFilteredTasks().filter(t=>t.deadlineISO && new Date(t.deadlineISO) < today && t.status !== 'Done'), urgent = allFilteredTasks().filter(t=>{ if(!t.deadlineISO || t.status === 'Done') return false; const diff = (new Date(t.deadlineISO) - today) / 86400000; return diff >= 0 && diff <= 1; }); document.getElementById('detailsTitle').textContent = '⚠️ Overdue & Urgent'; document.getElementById('detailsBody').innerHTML = `<div style="font-weight:800; font-size:13px; margin-bottom:8px; color:var(--danger)">🚨 Overdue</div>${overdue.length ? overdue.map(t=>`<div class="mini-item" style="margin-bottom:8px" onclick="showTaskDetails('${esc(t.id)}')"><div><b>${esc(t.title)}</b><div class="sub">${esc(t.team)}</div></div>${priorityBadge(t.priority)}</div>`).join('') : '<div class="empty" style="padding:10px">None</div>'}<div style="font-weight:800; font-size:13px; margin:15px 0 8px; color:var(--warning)">⏳ Urgent</div>${urgent.length ? urgent.map(t=>`<div class="mini-item" style="margin-bottom:8px" onclick="showTaskDetails('${esc(t.id)}')"><div><b>${esc(t.title)}</b><div class="sub">${esc(t.team)}</div></div>${priorityBadge(t.priority)}</div>`).join('') : '<div class="empty" style="padding:10px">None</div>'}`; resetDetailsActions(); openModal('detailsModal'); }
+
+function renderAnalytics(){ if(!globalData)return; if(completionChart) completionChart.destroy(); completionChart = new Chart(document.getElementById('completionChart'), { type: 'doughnut', data: { labels: ['Completed', 'Remaining'], datasets: [{ data: [globalData.stats.completedTasks, Math.max(globalData.stats.totalTasks-globalData.stats.completedTasks, 0)], backgroundColor: ['#01b574','#e7ebf4'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false } }); document.getElementById('teamStatsTable').innerHTML = globalData.teamStats.map(t => `<tr><td><b>${esc(t.team)}</b></td><td>${t.total}</td><td>${t.todoCount || 0}</td><td>${t.done}</td><td>${t.overdue}</td></tr>`).join(''); }
+function showEventDetails(id) { 
+  const e = globalData.eventRequests.find(x=>x.id===id); 
+  if(!e) return; 
+  const isUni = String(e.team || '').toLowerCase() === 'university';
+  document.getElementById('detailsTitle').innerHTML = `<div style="width:12px;height:12px;border-radius:50%;background:${getTeamColor(e.team)}"></div> ${esc(e.title)}`; 
+  
+  const dateDisplay = e.endDate && e.endDate !== e.dateISO ? `<b>${esc(e.date)}</b> <br>to<br> <b>${esc(e.endDate)}</b>` : `<b>${esc(e.date)}</b>`;
+  const prog = getEventProgress(e.id);
+  const barColor = prog.percent === 100 && prog.total > 0 ? '#01b574' : (prog.overdue.length ? '#ee5d50' : '#4318ff');
+  const progressSection = !isUni || prog.total > 0 ? `
+      <div style="border-top:1px solid var(--border); padding-top:14px; margin-top:4px">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap">
+          <div style="font-weight:800; font-size:12px; letter-spacing:.02em">📊 EVENT PROGRESS & TASKS</div>
+          <button type="button" class="btn-sm btn-primary" onclick="openTaskModalForEvent('${esc(e.id)}')">+ Add Task</button>
+        </div>
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:800; margin-bottom:7px">
+            <span>${prog.total ? `${prog.done.length} of ${prog.total} tasks completed` : 'No tasks linked to this event yet'}</span>
+            <span style="color:${barColor}">${prog.percent}%</span>
+          </div>
+          <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden">
+            <div style="height:100%; width:${prog.percent}%; background:${barColor}; border-radius:999px; transition:width .25s ease"></div>
+          </div>
+          ${prog.total ? `<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; text-align:center; font-size:10px">
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px"><b style="display:block;font-size:14px;color:var(--success)">${prog.done.length}</b>Done</div>
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px"><b style="display:block;font-size:14px;color:#4318ff">${prog.remaining.length}</b>Left</div>
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px"><b style="display:block;font-size:14px;color:#c98200">${prog.pendingApproval.length}</b>Pending</div>
+            <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px"><b style="display:block;font-size:14px;color:var(--danger)">${prog.overdue.length}</b>Overdue</div>
+          </div>` : ''}
+        </div>
+        ${prog.remaining.length ? `
+          <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:6px">⏳ STILL REMAINING (${prog.remaining.length})</div>
+          <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+            ${prog.remaining.map(t => `<div class="mini-item" style="align-items:center" onclick="showTaskDetails('${esc(t.id)}')"><div><b>${esc(t.title)}</b><div class="sub">${esc(t.team)} · ${esc(t.member)} · ${esc(t.deadline || 'No date')}</div></div><div style="display:flex;gap:5px;align-items:center" onclick="event.stopPropagation()">${statusBadge(t.status)}${t.status==='To Do'?`<button class="btn-sm" style="background:#e9f8f1;color:var(--success)" onclick="openCompleteModal('${esc(t.id)}')">✓</button>`:''}</div></div>`).join('')}
+          </div>` : ''}
+        ${prog.done.length ? `
+          <div style="font-size:11px;font-weight:800;color:var(--success);margin-bottom:6px">✅ COMPLETED (${prog.done.length})</div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            ${prog.done.map(t => `<div class="mini-item" style="opacity:.85" onclick="showTaskDetails('${esc(t.id)}')"><div><b style="text-decoration:line-through">${esc(t.title)}</b><div class="sub">${esc(t.team)} · ${esc(t.member)}</div></div>${statusBadge(t.status)}</div>`).join('')}
+          </div>` : ''}
+      </div>` : '';
+
+  document.getElementById('detailsBody').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:12px;font-size:13px; margin-bottom: 12px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div><span style="color:var(--muted); font-size:10px; display:block">TEAM / TYPE</span><b>${isUni ? 'University' : esc(e.team)}</b> ${getUniversityBadge(e)}</div>
+        <div><span style="color:var(--muted); font-size:10px; display:block">STATUS</span>${statusBadge(e.status)}</div>
+        <div><span style="color:var(--muted); font-size:10px; display:block">DATE(S)</span>${dateDisplay}</div>
+        <div><span style="color:var(--muted); font-size:10px; display:block">TIME</span><b>${isUni && (e.category==='Holiday'||e.category==='Exam') ? 'All Day' : esc(normalizeTimeInput(e.time) || 'TBD')}</b></div>
+      </div>
+      <div><span style="color:var(--muted); font-size:10px; display:block">LOCATION</span><b>${esc(e.location || (isUni ? 'University' : 'Not specified'))}</b></div>
+      <div>
+        <span style="color:var(--muted); font-size:10px; display:block">DESCRIPTION</span>
+        <div style="background:var(--bg); padding:10px; border-radius:10px; border:1px solid var(--border)">${esc(e.description || 'No description provided.')}</div>
+      </div>
+      ${progressSection}
+    </div>`; 
+  
+  let actionsHtml = `<button class="btn btn-soft" onclick="closeModal('detailsModal')">Close</button>`; 
+  
+  // زراير التحكم (بتظهر بس للإدمن أو لأعضاء نفس الفريق)
+  if (isAdmin || (!isUni && currentUser && currentUser.team === e.team)) { 
+    if (e.status === 'Pending' && isAdmin) {
+        actionsHtml = `<button class="btn btn-primary" onclick="approveEvent('${esc(e.id)}')">✓ Approve</button>` + actionsHtml; 
+    }
+    actionsHtml = `<button class="btn btn-soft" onclick="editEvent('${esc(e.id)}')">✎ Edit</button>` + actionsHtml; 
+    actionsHtml = `<button class="btn btn-danger" onclick="deleteEvent('${esc(e.id)}')">🗑️ Delete</button>` + actionsHtml; 
+  } 
+  
+  document.getElementById('detailsActions').innerHTML = actionsHtml; 
+  openModal('detailsModal'); 
+}
+function renderTimeline() { const container = document.getElementById('timeline-container'); const evs = (filteredData?.events || []).filter(e => e.status === 'Approved').sort((a,b) => new Date(a.dateISO) - new Date(b.dateISO)); if (!evs.length) { container.innerHTML = `<div class="empty" style="width:100%">No approved events yet</div>`; return; } const grouped = {}; evs.forEach(e => { if(!grouped[e.dateISO]) grouped[e.dateISO] = []; grouped[e.dateISO].push(e); }); container.innerHTML = Object.keys(grouped).map(date => { const items = grouped[date].map(e => `<div style="display:flex; align-items:center; gap:6px; margin-bottom:5px; cursor:pointer;" onclick="showEventDetails('${esc(e.id)}')"><div style="width:8px; height:8px; border-radius:50%; background:${getTeamColor(e.team)}"></div> <div style="flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(e.title)}</div> <div style="color:var(--muted); font-size:9px">${e.team==='university' ? esc(e.category||'Uni') : esc(normalizeTimeInput(e.time))}</div></div>`).join(''); return `<div class="timeline-item"><div class="timeline-date">${date}</div>${items}</div>`; }).join(''); }
+function jumpToToday() { const t = new Date(); currentMonth = t.getMonth(); currentYear = t.getFullYear(); selectCalendarDate(`${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`); }
+function changeMonth(dir){ currentMonth += dir; if (currentMonth > 11) { currentMonth = 0; currentYear++; } else if (currentMonth < 0) { currentMonth = 11; currentYear--; } renderCustomCalendar(); }
+function selectCalendarDate(dateStr) { eventState.date = dateStr; eventState.viewMode = 'date'; renderCustomCalendar(); renderEventsAgenda(); }
+function showAllEvents(approved = false) { eventState.date = ''; eventState.viewMode = approved ? 'approved' : 'all'; renderCustomCalendar(); renderEventsAgenda(); }
+function filterPendingEvents() { eventState.date = ''; eventState.viewMode = 'pending'; renderCustomCalendar(); renderEventsAgenda(); }
+function renderEventsAgenda() { 
+  const filter = document.getElementById('eventTeamFilter').value; 
+  let list = (filteredData?.events || []).filter(e => (!filter || e.team === filter) && matchesSearch(e)); 
+  
+  if (eventState.viewMode === 'date') {
+      list = list.filter(e => {
+          const checkDate = eventState.date;
+          if (e.endDate && e.endDate !== e.dateISO) {
+              return checkDate >= e.dateISO && checkDate <= e.endDate;
+          }
+          return e.dateISO === checkDate;
+      });
+  } 
+  else if (eventState.viewMode === 'pending') {
+      list = list.filter(e => e.status === 'Pending'); 
+  } 
+  else if (eventState.viewMode === 'approved') {
+      list = list.filter(e => e.status === 'Approved'); 
+  }
+  
+  list.sort((a,b) => (a.status === 'Pending' && b.status !== 'Pending') ? -1 : (a.status !== 'Pending' && b.status === 'Pending') ? 1 : new Date(a.dateISO) - new Date(b.dateISO)); 
+  
+  document.getElementById('agenda-list').innerHTML = list.length ? list.map(e => {
+    const isUni = String(e.team || '').toLowerCase() === 'university';
+    const timeText = isUni && (e.category === 'Holiday' || e.category === 'Exam') ? 'All Day' : (normalizeTimeInput(e.time) || 'TBD');
+    const prog = getEventProgress(e.id);
+    const barColor = prog.percent === 100 && prog.total > 0 ? '#01b574' : (prog.overdue.length ? '#ee5d50' : '#4318ff');
+    const progHtml = (!isUni || prog.total > 0) ? `
+      <div style="margin-top:9px;padding-top:8px;border-top:1px dashed var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;margin-bottom:4px;color:var(--muted)">
+          <span>${prog.total ? `✅ ${prog.done.length}/${prog.total} done · ${prog.remaining.length} left${prog.overdue.length ? ` · <span style="color:var(--danger)">${prog.overdue.length} overdue</span>` : ''}` : 'No tasks linked yet — tap to add'}</span>
+          ${prog.total ? `<span style="color:${barColor};font-weight:800">${prog.percent}%</span>` : ''}
+        </div>
+        ${prog.total ? `<div style="height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden"><div style="height:100%;width:${prog.percent}%;background:${barColor};border-radius:999px"></div></div>` : ''}
+      </div>` : '';
+    return `
+    <div class="event-card" style="border-left: 4px solid ${getTeamColor(e.team)}" onclick="showEventDetails('${esc(e.id)}')">
+      <div class="event-card-top">
+        <div class="event-card-title">${esc(e.title)}</div>
+        ${statusBadge(e.status)}
+      </div>
+      <div class="event-card-meta">
+        <div class="event-card-pill" style="background:${getTeamColor(e.team)}15; color:${getTeamColor(e.team)}">${isUni ? 'University' : esc(e.team)}</div>
+        ${getUniversityBadge(e)}
+        <span>📅 ${esc(e.date)}${e.endDate && e.endDate !== e.dateISO ? ' to ' + esc(e.endDate) : ''}</span>
+        <span>🕒 ${esc(timeText)}</span>
+        <span>📍 ${esc(e.location || (isUni ? 'University' : '—'))}</span>
+      </div>
+      ${progHtml}
+    </div>`;
+  }).join('') : `<div class="empty">No events found.</div>`; 
+}
+function openEventModal() {
+  document.getElementById('eventModalTitle').textContent = 'Request Event';
+  document.getElementById('btn-save-event').textContent = 'Submit Request';
+  document.getElementById('editEventId').value = '';
+  document.getElementById('e-title').value = '';
+  document.getElementById('e-team').value = 'Executive Board';
+  document.getElementById('e-uni-category').value = 'Holiday';
+  document.getElementById('e-date').value = eventState.date || '';
+  document.getElementById('e-end-date').value = '';
+  document.getElementById('e-time').value = '10:00';
+  document.getElementById('e-location').value = '';
+  document.getElementById('e-description').value = '';
+  document.getElementById('conflict-warning').style.display = 'none';
+  onEventTeamChange();
+  openModal('eventModal');
+}
+function openUniversityEventModal() {
+  openEventModal();
+  document.getElementById('eventModalTitle').textContent = 'Add University Date (Holiday / Exam)';
+  document.getElementById('btn-save-event').textContent = isAdmin ? 'Add to Calendar' : 'Submit Request';
+  document.getElementById('e-team').value = 'university';
+  document.getElementById('e-uni-category').value = 'Holiday';
+  document.getElementById('e-time').value = '09:00';
+  document.getElementById('e-location').value = 'University';
+  onEventTeamChange();
+}
+function editEvent(id) {
+  const e = globalData.eventRequests.find(x => x.id === id);
+  if(!e) return;
+  document.getElementById('eventModalTitle').textContent = 'Edit Event';
+  document.getElementById('btn-save-event').textContent = 'Save Changes';
+  document.getElementById('editEventId').value = e.id;
+  document.getElementById('e-title').value = e.title;
+  document.getElementById('e-team').value = e.team;
+  document.getElementById('e-uni-category').value = e.category || 'University Event';
+  document.getElementById('e-date').value = e.dateISO;
+  document.getElementById('e-end-date').value = e.endDate || '';
+  document.getElementById('e-time').value = normalizeTimeInput(e.time) || '10:00';
+  document.getElementById('e-location').value = e.location || '';
+  document.getElementById('e-description').value = e.description || '';
+  document.getElementById('conflict-warning').style.display = 'none';
+  onEventTeamChange();
+  closeModal('detailsModal');
+  openModal('eventModal');
+}
+// 1. تحديث الإحصائيات عشان تستبعد الـ university من الـ Total
+function updateEventStats() { 
+  if(!filteredData) return; 
+  
+  const today = new Date().setHours(0,0,0,0);
+  
+  // الأحداث القادمة (المعتمدة، مش university، وتاريخها لسه مجاش أو النهاردة)
+  const upcomingCount = filteredData.events.filter(e => e.status === 'Approved' && e.team !== 'university' && new Date(e.dateISO) >= today).length;
+  
+  // الأحداث المعتمدة (مش university)
+  const approvedCount = filteredData.events.filter(e => e.status === 'Approved' && e.team !== 'university').length;
+  
+  // الطلبات المعلقة
+  const pendingCount = filteredData.events.filter(e => e.status === 'Pending').length;
+
+  // إجازات وامتحانات الجامعة
+  const uniCount = filteredData.events.filter(e => String(e.team || '').toLowerCase() === 'university').length;
+
+  // تحديث القيم في الـ UI
+  if(document.getElementById('s-evt-upcoming')) document.getElementById('s-evt-upcoming').textContent = upcomingCount;
+  if(document.getElementById('s-evt-approved')) document.getElementById('s-evt-approved').textContent = approvedCount;
+  if(document.getElementById('s-evt-pending')) document.getElementById('s-evt-pending').textContent = pendingCount;
+  if(document.getElementById('s-evt-university')) document.getElementById('s-evt-university').textContent = uniCount;
+}
+
+function openUniversityEventsModal() {
+  const uniEvents = (filteredData?.events || []).filter(e => String(e.team || '').toLowerCase() === 'university');
+  uniEvents.sort((a,b) => new Date(a.dateISO) - new Date(b.dateISO));
+  document.getElementById('detailsTitle').textContent = '🎓 University Dates (Holidays & Exams)';
+  document.getElementById('detailsBody').innerHTML = uniEvents.length ? uniEvents.map(e => `
+    <div class="mini-item" style="margin-bottom:8px; border-left: 4px solid ${getTeamColor('university')}" onclick="showEventDetails('${esc(e.id)}')">
+      <div>
+        <b>${esc(e.title)}</b>
+        <div class="sub">📅 ${esc(e.date)}${e.endDate && e.endDate !== e.dateISO ? ' to ' + esc(e.endDate) : ''} · ${esc(e.location || 'University')}</div>
+      </div>
+      ${getUniversityBadge(e)}
+    </div>
+  `).join('') : '<div class="empty" style="padding:10px">No university holidays or exams yet.</div>';
+  resetDetailsActions();
+  openModal('detailsModal');
+}
+
+// 2. تحديث قائمة الفلاتر عشان تظهر كل اللجان في الـ Agenda
+function populateFilters(){ 
+  const officialTeams = ['Executive Board', 'Internal Operations', 'Media', 'Entertainment', 'Sports', 'Community Outreach', 'Charity']; 
+  setOptions('taskTeamFilter', officialTeams, 'All Teams'); 
+  setOptions('memberTeamFilter', officialTeams, 'All Teams'); 
+  setOptions('taskMemberFilter', [...new Set(globalData.members.map(x=>x.name).filter(Boolean))], 'All Members'); 
+
+  const eTeamEl = document.getElementById('e-team');
+  if (eTeamEl) {
+    const prev = eTeamEl.value;
+    eTeamEl.innerHTML = officialTeams.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('') + `<option value="university">🎓 University (Holiday / Exam)</option>`;
+    if ([...eTeamEl.options].some(o => o.value === prev)) eTeamEl.value = prev;
+  }
+
+  const filterEl = document.getElementById('eventTeamFilter');
+  if (filterEl) {
+    const prev = filterEl.value;
+    filterEl.innerHTML = `<option value="">All Teams</option>` + officialTeams.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('') + `<option value="university">🎓 University (Holiday / Exam)</option>`;
+    if ([...filterEl.options].some(o => o.value === prev)) filterEl.value = prev;
+  }
+}
+
+// 3. تعديل الكاليندر عشان الأحداث الممتدة تظهر في كل الأيام
+function renderCustomCalendar() { 
+  document.getElementById('cal-month-year').textContent = `${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][currentMonth]} ${currentYear}`; 
+  const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate(); 
+  const today = new Date(); 
+  let gridHTML = ''; 
+  for (let i = 0; i < new Date(currentYear, currentMonth, 1).getDay(); i++) gridHTML += `<div class="cal-day empty"></div>`; 
+  
+  for (let day = 1; day <= totalDays; day++) { 
+    const dateString = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`; 
+    
+    // اللوجيك الجديد عشان لو الحدث واخد أكتر من يوم يعلم عليهم كلهم
+    const dayEvents = (filteredData?.events || []).filter(e => {
+        if (e.status !== 'Approved') return false;
+        if (e.endDate && e.endDate !== e.dateISO) {
+            return dateString >= e.dateISO && dateString <= e.endDate;
+        }
+        return e.dateISO === dateString;
+    });
+
+    gridHTML += `<div class="cal-day ${dateString === eventState.date ? 'active' : ''} ${today.getFullYear() === currentYear && today.getMonth() === currentMonth && today.getDate() === day ? 'today' : ''} ${dayEvents.length ? 'has-events' : ''}" onclick="selectCalendarDate('${dateString}')" ondblclick="openEventModal()">${day}${dayEvents.length ? `<div class="event-dots-container">${dayEvents.slice(0, 3).map(e => `<div class="event-dot" style="background-color: ${dateString === eventState.date ? '#fff' : getTeamColor(e.team)}"></div>`).join('')}</div>` : ''}</div>`; 
+  } 
+  document.getElementById('cal-days-grid').innerHTML = gridHTML; 
+}
+
+// 4. إرسال حالة الإدمن للباك إند وقت حفظ الحدث
+function saveEvent() { 
+  const selectedTeam = document.getElementById('e-team').value;
+  const isUni = String(selectedTeam || '').toLowerCase() === 'university';
+  const data = { 
+    id: document.getElementById('editEventId').value, 
+    title: document.getElementById('e-title').value, 
+    team: selectedTeam, 
+    category: isUni ? document.getElementById('e-uni-category').value : '',
+    date: document.getElementById('e-date').value, 
+    endDate: document.getElementById('e-end-date').value, 
+    time: document.getElementById('e-time').value || (isUni ? '09:00' : '10:00'), 
+    location: document.getElementById('e-location').value || (isUni ? 'University' : ''), 
+    description: document.getElementById('e-description').value,
+    isAdmin: isAdmin
+  }; 
+  
+  if(!data.title || !data.date || (!isUni && !data.location)) { 
+    toast(isUni ? 'Please fill Event name and Start Date.' : 'Fill required fields.', false); return; 
+  } 
+  if (!navigator.onLine) { 
+    toast('Cannot create/edit events while offline.', false); return; 
+  } 
+  
+  document.getElementById('conflict-warning').style.display = 'none';
+  const showEventError = (msg) => {
+    const text = msg || 'Error saving event';
+    if (text.includes('Conflict')) {
+      document.getElementById('conflict-warning').textContent = text;
+      document.getElementById('conflict-warning').style.display = 'block';
+    } else {
+      toast(text, false);
+    }
+  };
+  setLoading(true); 
+  const runner = google.script.run.withSuccessHandler((res) => { 
+    setLoading(false);
+    if (res && res.success === false) {
+      showEventError(res.message);
+      return;
+    }
+    closeModal('eventModal'); toast('Event saved'); refreshData(); 
+  }).withFailureHandler(err => { 
+    setLoading(false); 
+    showEventError(err && err.message ? err.message : String(err));
+  }); 
+  
+  if (data.id) runner.editEventRecord(data); else runner.requestNewEvent(data); 
+}
+function approveEvent(id) { if(!navigator.onLine){ enqueueAction('approveEventRequest', [id, 'Approved']); closeModal('detailsModal'); return; } setLoading(true); google.script.run.withSuccessHandler((res)=>{ setLoading(false); if(res && res.success === false){ toast(res.message || 'Error approving event', false); return; } closeModal('detailsModal'); toast('Approved'); refreshData(); }).withFailureHandler(err=>{ setLoading(false); toast(err && err.message ? err.message : 'Error approving event', false); }).approveEventRequest(id, 'Approved'); }
+function deleteEvent(id) { if(confirm('Delete this event?')) { setLoading(true); google.script.run.withSuccessHandler(()=>{ setLoading(false); closeModal('detailsModal'); toast('Deleted'); refreshData(); }).deleteEventRecord(id); } }
+
+function globalSearch(v){searchTerm=(v||'').toLowerCase().trim();renderCurrentTasks();renderMembersView();renderDashboard();renderEventsAgenda();}
+function matchesSearch(x){if(!searchTerm)return true;return Object.values(x).some(v=>String(v??'').toLowerCase().includes(searchTerm))}
+function openModal(id){document.getElementById(id).style.display='flex'}
+function closeModal(id){document.getElementById(id).style.display='none'}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]))}
+// دالة عرض الأحداث القادمة (في الـ Command Center)
+function openUpcomingEventsModal() {
+  const today = new Date().setHours(0,0,0,0);
+  
+  // فلترة الأحداث (معتمدة، مش تبع university، وتاريخها لسه مجاش أو النهاردة)
+  const upcoming = filteredData.events.filter(e => e.status === 'Approved' && e.team !== 'university' && new Date(e.dateISO) >= today);
+  
+  // ترتيب الأحداث من الأقرب للأبعد
+  upcoming.sort((a,b) => new Date(a.dateISO) - new Date(b.dateISO));
+
+  document.getElementById('detailsTitle').textContent = '📅 Upcoming Events';
+  
+  document.getElementById('detailsBody').innerHTML = upcoming.length ? upcoming.map(e => `
+    <div class="mini-item" style="margin-bottom:8px; border-left: 4px solid ${getTeamColor(e.team)}" onclick="showEventDetails('${esc(e.id)}')">
+      <div>
+        <b>${esc(e.title)}</b>
+        <div class="sub">${esc(e.team)} · 📅 ${esc(e.date)} ${e.time ? '🕒 ' + esc(e.time) : ''}</div>
+      </div>
+      ${statusBadge(e.status)}
+    </div>
+  `).join('') : '<div class="empty" style="padding:10px">No upcoming events</div>';
+  
+  document.getElementById('detailsActions').innerHTML = `<button class="btn btn-soft" onclick="closeModal('detailsModal')">Close</button>`;
+  openModal('detailsModal');
+}
+
+// دالة عرض كل الأحداث (في الـ Events & Timeline)
+function openTotalEventsModal() {
+  // بنجيب كل الأحداث ونستبعد الـ university
+  const allEvents = filteredData.events.filter(e => e.team !== 'university');
+  
+  // بنرتبهم من الأحدث للأقدم
+  allEvents.sort((a,b) => new Date(b.dateISO) - new Date(a.dateISO));
+
+  document.getElementById('detailsTitle').textContent = '📋 Total Events';
+  
+  document.getElementById('detailsBody').innerHTML = allEvents.length ? allEvents.map(e => `
+    <div class="mini-item" style="margin-bottom:8px; border-left: 4px solid ${getTeamColor(e.team)}" onclick="showEventDetails('${esc(e.id)}')">
+      <div>
+        <b>${esc(e.title)}</b>
+        <div class="sub">${esc(e.team)} · 📅 ${esc(e.date)}</div>
+      </div>
+      ${statusBadge(e.status)}
+    </div>
+  `).join('') : '<div class="empty" style="padding:10px">No events found</div>';
+  
+  document.getElementById('detailsActions').innerHTML = `<button class="btn btn-soft" onclick="closeModal('detailsModal')">Close</button>`;
+  openModal('detailsModal');
+}
+
+// =========================================================
+// SEMESTERS, ARCHIVE & NEW SEMESTER RESET UI
+// =========================================================
+let activeArchiveData = null;
+let activeArchiveTab = 'tasks';
+
+function suggestNextSemesterName(currentName) {
+  const m = String(currentName || '').match(/(Fall|Spring|Summer)\s+(\d{4})/i);
+  if (!m) return '';
+  const term = m[1].toLowerCase();
+  const year = Number(m[2]);
+  if (term === 'fall') return `Spring ${year + 1}`;
+  if (term === 'spring') return `Fall ${year}`;
+  return `Fall ${year}`;
+}
+
+function renderSemestersView() {
+  if (!globalData) return;
+  const curName = globalData.currentSemester || 'Current Semester';
+  const counts = globalData.currentCounts || { tasks: 0, events: 0, strikes: 0, announcements: 0, universityEvents: 0 };
+  const labelEl = document.getElementById('currentSemesterLabel');
+  if (labelEl) labelEl.textContent = curName;
+  if (document.getElementById('sem-active-name')) document.getElementById('sem-active-name').textContent = curName;
+  if (document.getElementById('sem-live-tasks')) document.getElementById('sem-live-tasks').textContent = counts.tasks;
+  if (document.getElementById('sem-live-events')) document.getElementById('sem-live-events').textContent = counts.events;
+  if (document.getElementById('sem-live-strikes')) document.getElementById('sem-live-strikes').textContent = counts.strikes;
+
+  const sems = globalData.semesters || [];
+  const select = document.getElementById('archiveSemesterSelect');
+  if (select) {
+    const prev = select.value;
+    select.innerHTML = `<option value="">Select archived semester...</option>` + sems.map(s => `<option value="${esc(s.name)}">${esc(s.name)} (${esc(s.archivedAt || 'Archived')})</option>`).join('');
+    if (sems.some(s => s.name === prev)) select.value = prev;
+  }
+
+  const cards = document.getElementById('archive-cards-list');
+  if (cards) {
+    cards.innerHTML = sems.length ? sems.map(s => `
+      <div class="member" onclick="document.getElementById('archiveSemesterSelect').value='${esc(s.name)}';loadArchivedSemester('${esc(s.name)}')">
+        <div class="member-top">
+          <div>
+            <div class="member-name">🗂️ ${esc(s.name)}</div>
+            <div class="member-role">Archived ${esc(s.archivedAt || '')}${s.archivedBy ? ' · by ' + esc(s.archivedBy) : ''}</div>
+          </div>
+          <span class="badge b-done">Archived</span>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;font-size:10px;color:var(--muted)">
+          <span>📋 ${s.tasksCount} tasks</span>
+          <span>· 🎟️ ${s.eventsCount} events</span>
+          <span>· ⚠️ ${s.strikesCount} strikes</span>
+          <span>· 📢 ${s.announcementsCount} posts</span>
+        </div>
+      </div>`).join('') : '<div class="empty" style="grid-column:1/-1">No archived semesters yet. Start a new semester above to save your first snapshot.</div>';
+  }
+
+  if (isAdmin) renderBoardEditor();
+}
+
+function openSemesterResetModal() {
+  if (!isAdmin) return toast('Only Admins can start a new semester.', false);
+  const curName = (globalData && globalData.currentSemester) || 'Current Semester';
+  const counts = (globalData && globalData.currentCounts) || { tasks: 0, events: 0, strikes: 0, announcements: 0, universityEvents: 0 };
+  document.getElementById('sr-old-name').value = curName;
+  document.getElementById('sr-new-name').value = suggestNextSemesterName(curName);
+  document.getElementById('sr-count-tasks').textContent = counts.tasks;
+  document.getElementById('sr-count-events').textContent = counts.events;
+  document.getElementById('sr-count-uni').textContent = counts.universityEvents || 0;
+  document.getElementById('sr-count-strikes').textContent = counts.strikes;
+  document.getElementById('sr-count-anns').textContent = counts.announcements;
+  document.getElementById('sr-tasks').checked = true;
+  document.getElementById('sr-events').checked = true;
+  document.getElementById('sr-keep-uni').checked = true;
+  document.getElementById('sr-strikes').checked = true;
+  document.getElementById('sr-anns').checked = true;
+  document.getElementById('sr-notify').checked = false;
+  document.getElementById('sr-confirm').value = '';
+  toggleSemesterResetButton();
+  openModal('semesterResetModal');
+}
+
+function toggleSemesterResetButton() {
+  const ok = (document.getElementById('sr-confirm').value || '').trim().toUpperCase() === 'RESET';
+  const btn = document.getElementById('btn-confirm-reset');
+  if (!btn) return;
+  btn.disabled = !ok;
+  btn.style.opacity = ok ? '1' : '0.5';
+  btn.style.cursor = ok ? 'pointer' : 'not-allowed';
+}
+
+function confirmSemesterReset() {
+  const oldSemesterName = document.getElementById('sr-old-name').value.trim();
+  const newSemesterName = document.getElementById('sr-new-name').value.trim();
+  if (!oldSemesterName || !newSemesterName) {
+    toast('Enter both ending and new semester names.', false);
+    return;
+  }
+  if ((document.getElementById('sr-confirm').value || '').trim().toUpperCase() !== 'RESET') {
+    toast('Type RESET to confirm.', false);
+    return;
+  }
+  const payload = {
+    oldSemesterName,
+    newSemesterName,
+    archiveTasks: document.getElementById('sr-tasks').checked,
+    archiveEvents: document.getElementById('sr-events').checked,
+    keepUniversityEvents: document.getElementById('sr-keep-uni').checked,
+    resetStrikes: document.getElementById('sr-strikes').checked,
+    clearAnnouncements: document.getElementById('sr-anns').checked,
+    notifyMembers: document.getElementById('sr-notify').checked,
+    requesterEmail: currentUser ? currentUser.email : (localStorage.getItem('mmss_app_email') || '')
+  };
+  setLoading(true);
+  google.script.run.withSuccessHandler(res => {
+    setLoading(false);
+    if (!res || res.success === false) {
+      toast((res && res.message) || 'Failed to reset semester', false);
+      return;
+    }
+    closeModal('semesterResetModal');
+    const s = res.summary || {};
+    toast(`Archived ${res.archivedSemester} (${s.tasks || 0}T/${s.events || 0}E/${s.strikes || 0}S) · Started ${res.newSemester} 🚀`);
+    activeArchiveData = null;
+    document.getElementById('archive-viewer').style.display = 'none';
+    refreshData();
+  }).withFailureHandler(err => {
+    setLoading(false);
+    toast(err && err.message ? err.message : 'System error', false);
+  }).archiveAndResetSemester(payload);
+}
+
+function loadArchivedSemester(name) {
+  const viewer = document.getElementById('archive-viewer');
+  const exportBtn = document.getElementById('btn-export-archive');
+  if (!name) {
+    activeArchiveData = null;
+    viewer.style.display = 'none';
+    exportBtn.style.display = 'none';
+    return;
+  }
+  setLoading(true);
+  google.script.run.withSuccessHandler(res => {
+    setLoading(false);
+    if (!res || res.success === false) {
+      toast((res && res.message) || 'Could not load archive', false);
+      return;
+    }
+    activeArchiveData = res.data;
+    viewer.style.display = 'block';
+    exportBtn.style.display = 'inline-flex';
+    activeArchiveTab = 'tasks';
+    document.querySelectorAll('[data-arch-tab]').forEach(b => {
+      b.className = 'btn btn-sm ' + (b.getAttribute('data-arch-tab') === 'tasks' ? 'btn-primary' : 'btn-soft');
+    });
+    renderArchiveTab();
+  }).withFailureHandler(err => {
+    setLoading(false);
+    toast(err && err.message ? err.message : 'System error', false);
+  }).getArchivedSemesterData(name);
+}
+
+function switchArchiveTab(tab, el) {
+  activeArchiveTab = tab;
+  document.querySelectorAll('[data-arch-tab]').forEach(b => b.className = 'btn btn-sm btn-soft');
+  if (el) el.className = 'btn btn-sm btn-primary';
+  renderArchiveTab();
+}
+
+function renderArchiveTab() {
+  const container = document.getElementById('archive-tab-content');
+  if (!container || !activeArchiveData) return;
+  if (activeArchiveTab === 'tasks') {
+    const rows = activeArchiveData.tasks || [];
+    container.innerHTML = rows.length ? `<table class="table"><thead><tr><th>Title</th><th>Team</th><th>Members</th><th>Status</th><th>Priority</th><th>Deadline</th><th>Notes</th></tr></thead><tbody>${rows.map(t => `<tr><td><b>${esc(t.title)}</b></td><td>${esc(t.team)}</td><td>${esc(t.member)}</td><td>${statusBadge(t.status)}</td><td>${priorityBadge(t.priority)}</td><td>${esc(t.deadline || '—')}</td><td>${esc(t.notes || '—')}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No archived tasks</div>';
+  } else if (activeArchiveTab === 'events') {
+    const rows = activeArchiveData.events || [];
+    container.innerHTML = rows.length ? `<table class="table"><thead><tr><th>Event</th><th>Team</th><th>Date</th><th>Time</th><th>Location</th><th>Status</th></tr></thead><tbody>${rows.map(e => `<tr><td><b>${esc(e.title)}</b></td><td>${esc(e.team)}</td><td>${esc(e.date)}</td><td>${esc(e.time)}</td><td>${esc(e.location)}</td><td>${statusBadge(e.status)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No archived events</div>';
+  } else if (activeArchiveTab === 'strikes') {
+    const rows = activeArchiveData.strikes || [];
+    container.innerHTML = rows.length ? `<table class="table"><thead><tr><th>Member</th><th>Reason</th><th>Weight</th><th>Date</th><th>Added By</th></tr></thead><tbody>${rows.map(s => `<tr><td><b>${esc(s.memberName)}</b></td><td>${esc(s.reason)}</td><td><span class="badge b-high">${s.weight}</span></td><td>${esc(s.date)}</td><td>${esc(s.addedBy)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No archived strikes</div>';
+  } else if (activeArchiveTab === 'certificates') {
+    const rows = activeArchiveData.certificateSummary || [];
+    container.innerHTML = rows.length ? `<table class="table"><thead><tr><th>Member</th><th>Team</th><th>Role</th><th>Total Strikes</th><th>Certificate</th></tr></thead><tbody>${rows.map(c => `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.team)}</td><td>${esc(c.role)}</td><td>${c.strikes} / 3.0</td><td><span class="badge ${c.eligible ? 'b-done' : 'b-high'}">${c.eligible ? '✓ Eligible' : '✗ Ineligible'}</span></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No member records</div>';
+  } else {
+    const rows = activeArchiveData.announcements || [];
+    container.innerHTML = rows.length ? rows.map(a => `<div class="announcement-card"><div class="announcement-title">${esc(a.title)}</div><div style="font-size:12px;margin-bottom:6px">${esc(a.content)}</div><div style="font-size:9px;color:var(--muted)">Posted by ${esc(a.author)} · ${esc(a.date)}</div></div>`).join('') : '<div class="empty">No archived announcements</div>';
+  }
+}
+
+function exportArchiveCSV() {
+  if (!activeArchiveData) return;
+  const csvEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const rows = activeArchiveData[activeArchiveTab] || activeArchiveData.certificateSummary || [];
+  let lines = [];
+  if (activeArchiveTab === 'tasks') {
+    lines = [['ID','Title','Team','Members','Status','Priority','Deadline','Notes','Completed'].join(',')].concat(rows.map(t => [t.id,t.title,t.team,t.member,t.status,t.priority,t.deadline,t.notes,t.doneDate].map(csvEsc).join(',')));
+  } else if (activeArchiveTab === 'events') {
+    lines = [['ID','Title','Team','Date','Time','Location','Status','Description'].join(',')].concat(rows.map(e => [e.id,e.title,e.team,e.date,e.time,e.location,e.status,e.description].map(csvEsc).join(',')));
+  } else if (activeArchiveTab === 'strikes') {
+    lines = [['ID','Member','Reason','Weight','Date','AddedBy'].join(',')].concat(rows.map(s => [s.id,s.memberName,s.reason,s.weight,s.date,s.addedBy].map(csvEsc).join(',')));
+  } else if (activeArchiveTab === 'certificates') {
+    lines = [['Member','Team','Role','TotalStrikes','Eligible'].join(',')].concat((activeArchiveData.certificateSummary || []).map(c => [c.name,c.team,c.role,c.strikes,c.eligible?'Yes':'No'].map(csvEsc).join(',')));
+  } else {
+    lines = [['ID','Title','Content','Author','Date'].join(',')].concat(rows.map(a => [a.id,a.title,a.content,a.author,a.date].map(csvEsc).join(',')));
+  }
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `MMSS_${activeArchiveData.semesterName.replace(/\s+/g,'_')}_${activeArchiveTab}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function renderBoardEditor() {
+  const body = document.getElementById('boardEditorBody');
+  if (!body || !globalData || !isAdmin) return;
+  const q = (document.getElementById('boardEditorSearch')?.value || '').toLowerCase().trim();
+  const officialTeams = ['Executive Board', 'Internal Operations', 'Media', 'Entertainment', 'Sports', 'Community Outreach', 'Charity'];
+  const list = (globalData.members || []).filter(m => !q || m.name.toLowerCase().includes(q) || m.team.toLowerCase().includes(q) || m.role.toLowerCase().includes(q));
+  body.innerHTML = list.length ? list.map(m => `
+    <tr>
+      <td><b>${esc(m.name)}</b><div class="sub" style="margin:0">${esc(m.email || '')}</div></td>
+      <td><select class="filter" id="bm-team-${esc(m.id)}">${officialTeams.map(t => `<option value="${esc(t)}" ${t===m.team?'selected':''}>${esc(t)}</option>`).join('')}</select></td>
+      <td><input class="filter" id="bm-role-${esc(m.id)}" value="${esc(m.role)}" style="min-width:140px"></td>
+      <td><select class="filter" id="bm-acc-${esc(m.id)}">${['General','Head','Admin'].map(a => `<option value="${a}" ${String(m.accessLevel||'General').toLowerCase()===a.toLowerCase()?'selected':''}>${a}</option>`).join('')}</select></td>
+      <td><button class="btn btn-sm btn-primary" onclick="saveMemberAssignment('${esc(m.id)}')">Save</button></td>
+    </tr>`).join('') : '<tr><td colspan="5" class="empty">No matching members</td></tr>';
+}
+
+function saveMemberAssignment(id) {
+  const payload = {
+    id,
+    team: document.getElementById(`bm-team-${id}`).value,
+    role: document.getElementById(`bm-role-${id}`).value.trim(),
+    accessLevel: document.getElementById(`bm-acc-${id}`).value,
+    requesterEmail: currentUser ? currentUser.email : (localStorage.getItem('mmss_app_email') || '')
+  };
+  if (!payload.role) return toast('Role is required', false);
+  setLoading(true);
+  google.script.run.withSuccessHandler(res => {
+    setLoading(false);
+    if (!res || res.success === false) { toast((res && res.message) || 'Update failed', false); return; }
+    toast('Member updated ✅');
+    refreshData();
+  }).withFailureHandler(err => {
+    setLoading(false);
+    toast(err && err.message ? err.message : 'System error', false);
+  }).updateMemberRoleAndTeam(payload);
+}
+
+let deferredInstallPrompt = null;
+function initTopInstallBanner() {
+  const banner = document.getElementById('topInstallBanner');
+  if (!banner) return;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone || sessionStorage.getItem('mmss_install_dismissed') === '1') return;
+  banner.classList.add('show');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    banner.classList.add('show');
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    banner.classList.remove('show');
+  });
+}
+function dismissInstallBanner() {
+  const banner = document.getElementById('topInstallBanner');
+  if (banner) banner.classList.remove('show');
+  sessionStorage.setItem('mmss_install_dismissed', '1');
+}
+async function triggerInstallApp() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice && choice.outcome === 'accepted') {
+      dismissInstallBanner();
+    }
+    deferredInstallPrompt = null;
+    return;
+  }
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const titleEl = document.getElementById('detailsTitle');
+  const bodyEl = document.getElementById('detailsBody');
+  if (titleEl && bodyEl) {
+    titleEl.textContent = 'Install MMSS APP';
+    bodyEl.innerHTML = isIOS
+      ? `<div style="font-size:13px;line-height:1.7">
+          <div style="font-weight:800;margin-bottom:6px">iPhone / iPad (Safari)</div>
+          <ol style="margin:0;padding-left:18px">
+            <li>Tap the <b>Share</b> button at the bottom of Safari.</li>
+            <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+            <li>Tap <b>Add</b> to open MMSS APP like a native app.</li>
+          </ol>
+        </div>`
+      : `<div style="font-size:13px;line-height:1.7">
+          <div style="font-weight:800;margin-bottom:6px">Android / Desktop (Chrome or Edge)</div>
+          <ol style="margin:0;padding-left:18px">
+            <li>Open the menu <b>⋮</b> in the top corner of your browser.</li>
+            <li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
+            <li>Confirm to launch MMSS APP from your home screen.</li>
+          </ol>
+          
+        </div>`;
+    if (typeof resetDetailsActions === 'function') resetDetailsActions();
+    if (typeof openModal === 'function') openModal('detailsModal');
+  }
+}
+initTopInstallBanner();
+</script>
+</body>
+</html>
