@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mmss-app-v1';
+const CACHE_NAME = 'mmss-app-v2';
 const ASSETS = [
   './',
   './index.html',
