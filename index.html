@@ -2,18 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MMSS APP">
 <meta name="theme-color" content="#111c44">
 
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="icon" type="image/png" href="./pwa-192x192.png">
-<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="https://drive.google.com/file/d/1_sdkfJ94G2aSyJv9kWaan3xtMqOexubd/view?usp=drive_link">
 <title>MMSS APP</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 :root{ --bg:#f4f7fe;--sidebar:#111c44;--card:#fff;--primary:#2b3674;--text:#2b3674;--muted:#8f9bbd;--border:#e8edf7;--success:#01b574;--warning:#ffb547;--danger:#ee5d50;--purple:#8b5cf6;--shadow:0 10px 30px rgba(43,54,116,.07); }
@@ -1233,66 +1233,287 @@ body.dark .topbar {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- 22. TYPOGRAPHY, ZOOM & RESPONSIVE POLISH ---------- */
+html {
+  width: 100%;
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.header h1,
+.stat-value,
+.panel-title,
+.col-title,
+.modal h2 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.main,
+.workspace,
+.section,
+.panel,
+.grid-2 > *,
+.calendar-layout > *,
+.event-card,
+.member,
+.task,
+.top-left {
+  min-width: 0;
+}
+
+.workspace {
+  -webkit-overflow-scrolling: touch;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-bottom: max(28px, env(safe-area-inset-bottom));
+}
+
+.stats-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.top-left {
+  flex: 1 1 200px;
+}
+
+.top-actions {
+  flex-shrink: 0;
+}
+
+.modal-actions,
+.panel-title,
+.events-header {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 1024px) {
+  .stats-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .sidebar {
+    width: 58px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .logo {
+    padding: 14px 6px;
+  }
+
+  .nav {
+    padding: 6px;
+  }
+
+  .nav-link {
+    min-height: 44px;
+    padding: 8px;
+    font-size: 18px;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 60px;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .top-left {
+    flex: 1 1 100%;
+    order: 2;
+  }
+
+  .search {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .search input {
+    width: 100%;
+    font-size: 13px;
+    padding: 9px 12px 9px 34px;
+  }
+
+  .top-actions {
+    width: 100%;
+    order: 1;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .role-select {
+    max-width: 120px;
+    font-size: 11px;
+    padding: 7px 6px;
+  }
+
+  .workspace {
+    padding: 14px 12px max(24px, env(safe-area-inset-bottom));
+  }
+
+  .header {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .header h1 {
+    font-size: 21px;
+    letter-spacing: -0.01em;
+  }
+
+  .sub {
+    font-size: 11.5px;
+    margin-top: 4px;
+  }
+
+  .stats,
+  .stats-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat {
+    padding: 13px;
+  }
+
+  .stat-value {
+    font-size: 22px;
+  }
+
+  .grid-2,
+  .calendar-layout,
+  .form-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+
+  .members-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .chart-wrap {
+    height: 220px;
+  }
+
+  .filters {
+    gap: 7px;
+  }
+
+  .filter {
+    flex: 1 1 130px;
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  .kanban-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 90dvh;
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .top-install-banner {
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .top-install-text span {
+    white-space: normal;
+  }
+
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar {
+    width: 52px;
+  }
+
+  .nav-link {
+    min-height: 42px;
+    padding: 6px;
+    font-size: 16px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+  }
+
+  .btn {
+    padding: 9px 13px;
+    font-size: 12.5px;
+  }
+
+  .stat-value {
+    font-size: 20px;
+  }
+
+  .stat-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+
+  .table th,
+  .table td {
+    padding: 8px 9px;
+    white-space: nowrap;
+  }
+}
 </style>
 
-<script>
-(function() {
-  var GAS_API_URL = "https://script.google.com/macros/s/AKfycbxmC9vr8uCRcBoR8YFkDOiw8ktZzX1L56zePKddXp5lAaHFtkMTOj8kjBtBaXfYHnrf/exec";
-
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function() {
-      navigator.serviceWorker.register('./sw.js').catch(function() {});
-    });
-  }
-
-  function makeRunner(successCb, failureCb) {
-    var api = {
-      withSuccessHandler: function(cb) { return makeRunner(cb, failureCb); },
-      withFailureHandler: function(cb) { return makeRunner(successCb, cb); }
-    };
-    return new Proxy(api, {
-      get: function(target, prop) {
-        if (prop in target) return target[prop];
-        if (typeof prop !== 'string') return undefined;
-        return function() {
-          var args = Array.prototype.slice.call(arguments);
-          fetch(GAS_API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: prop, args: args })
-          })
-            .then(function(res) { return res.text(); })
-            .then(function(text) {
-              var data;
-              try {
-                data = JSON.parse(text);
-              } catch (e) {
-                throw new Error('Unexpected API response. Make sure you deployed the latest Code.gs as a New version.');
-              }
-              if (successCb) successCb(data);
-            })
-            .catch(function(err) {
-              if (failureCb) failureCb(err);
-              else console.error('MMSS API error (' + prop + '):', err);
-            });
-        };
-      }
-    });
-  }
-
-  if (!window.google || !window.google.script || !window.google.script.run) {
-    window.google = window.google || {};
-    window.google.script = window.google.script || {};
-    window.google.script.run = makeRunner(null, null);
-  }
-})();
-</script>
 </head>
 <body>
 <div class="offline-banner" id="offlineBanner">⚠️ You are currently offline. Changes to Tasks/Events will be queued and synced when connection returns. <span class="btn-offline-sync" onclick="processQueue()" style="display:none" id="syncBtn">Sync Now</span></div>
 <div class="top-install-banner" id="topInstallBanner" role="region" aria-label="Install MMSS APP">
   <div class="top-install-left">
-    <img src="./pwa-192x192.png" alt="MMSS" style="width:32px;height:32px;border-radius:9px;background:#fff;padding:2px;object-fit:contain;flex-shrink:0">
+    <div class="top-install-icon">MS</div>
     <div class="top-install-text">
       <b>Install MMSS APP</b>
       <span>Add to your home screen for quick full-screen app access</span>
@@ -1307,7 +1528,7 @@ body.dark .topbar {
 
 <div id="main-app">
 <aside class="sidebar">
-  <div class="logo"><img src="./pwa-192x192.png" alt="MMSS" style="height:38px;width:38px;border-radius:10px;background:#fff;padding:2px;object-fit:contain;flex-shrink:0"><span>MMSS APP</span></div>
+  <div class="logo"><div class="logo-mark">MS</div><span>MMSS APP</span></div>
   <div id="sidebarSemesterChip" style="margin:0 14px 10px;padding:7px 11px;border-radius:10px;background:rgba(99,91,255,.16);border:1px solid rgba(139,131,255,.28);color:#e0e7ff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;z-index:1"><span style="opacity:.8">Semester</span><b id="currentSemesterLabel">—</b></div>
   <nav class="nav">
     <div class="nav-link active" data-tab="dashboard" onclick="switchTab('dashboard',this)">📊 <span>Command Center</span></div>
@@ -1566,7 +1787,7 @@ body.dark .topbar {
   <div style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:13px;display:flex;flex-direction:column;gap:8px;font-size:12px">
     <label class="check" style="margin:0;align-items:center"><input type="checkbox" id="sr-tasks" checked><span>Archive & clear <b>Tasks</b> (<span id="sr-count-tasks">0</span> rows)</span></label>
     <label class="check" style="margin:0;align-items:center"><input type="checkbox" id="sr-events" checked><span>Archive & clear <b>Events</b> (<span id="sr-count-events">0</span> rows)</span></label>
-    <label class="check" style="margin:0 0 0 22px;align-items:center;color:var(--muted)"><input type="checkbox" id="sr-keep-uni" checked><span>Keep University calendar events (<span id="sr-count-uni">0</span> rows)</span></label>
+    <label class="check" style="margin:0 0 0 22px;align-items:center;color:var(--muted)"><input type="checkbox" id="sr-keep-uni"><span>Keep University calendar events for next semester (<span id="sr-count-uni">0</span> rows — unchecked archives them with old semester)</span></label>
     <label class="check" style="margin:0;align-items:center"><input type="checkbox" id="sr-strikes" checked><span>Archive & reset <b>HR Strikes</b> to 0 (<span id="sr-count-strikes">0</span> rows)</span></label>
     <label class="check" style="margin:0;align-items:center"><input type="checkbox" id="sr-anns" checked><span>Archive & clear <b>Announcements</b> (<span id="sr-count-anns">0</span> rows)</span></label>
     <label class="check" style="margin:4px 0 0;padding-top:8px;border-top:1px solid var(--border);align-items:center"><input type="checkbox" id="sr-notify"><span>Send WhatsApp broadcast announcing the new semester</span></label>
@@ -2334,7 +2555,7 @@ function openSemesterResetModal() {
   document.getElementById('sr-count-anns').textContent = counts.announcements;
   document.getElementById('sr-tasks').checked = true;
   document.getElementById('sr-events').checked = true;
-  document.getElementById('sr-keep-uni').checked = true;
+  document.getElementById('sr-keep-uni').checked = false;
   document.getElementById('sr-strikes').checked = true;
   document.getElementById('sr-anns').checked = true;
   document.getElementById('sr-notify').checked = false;
@@ -2566,7 +2787,9 @@ async function triggerInstallApp() {
             <li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li>
             <li>Confirm to launch MMSS APP from your home screen.</li>
           </ol>
-          
+          <div style="margin-top:10px;padding:9px 11px;border-radius:10px;background:#eef2ff;color:#312e81;font-size:11.5px">
+            <b>Tip:</b> For automatic one-tap Chrome install popups, use the standalone PWA URL (Google Apps Script runs inside an iframe which restricts browser install prompts).
+          </div>
         </div>`;
     if (typeof resetDetailsActions === 'function') resetDetailsActions();
     if (typeof openModal === 'function') openModal('detailsModal');
